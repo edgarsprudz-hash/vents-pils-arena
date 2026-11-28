@@ -77,7 +77,7 @@ async function generateBoard(): Promise<{ board: DailyBoard; source: unknown }> 
     "Make the ideas specific to current multi-game VENTSPILS ARENA activity and latest Instagram content. Do not repeat generic ideas from day to day. Avoid unsupported current events and never invent event facts. If there is not enough verified event information, create evergreen but immediately usable community/platform content and label assumptions clearly.",
     "Brand direction: premium, restrained, black/graphite/red, cinematic motion design, clear CTA, no emojis or hashtags.",
     "Plan statuses should be short labels appropriate to each locale. Keep every item concise and ready to act on.",
-    "JSON shape example: {"ru":{"ideas":[{"title":"...","description":"..."}],"prompts":[{"title":"...","prompt":"..."}],"improvements":[{"title":"...","description":"..."}],"plan":[{"title":"...","description":"...","status":"..."}]},"en":{...}}",
+    "Return each array as a list of objects with the required string fields. Include both locales and do not omit any array.",
     "SOURCE_CONTEXT=" + JSON.stringify(source)
   ].join("\n");
 
