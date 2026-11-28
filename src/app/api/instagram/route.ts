@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { requireSmmAdmin } from "../../../lib/smm-auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -27,7 +28,9 @@ async function graphGet(path: string, token: string) {
  * Read-only Instagram connection check.
  * The access token stays server-side and is never returned to the browser.
  */
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const admin = await requireSmmAdmin(request);
+  if (!admin) return NextResponse.json({ connected: false, error: "Unauthorized" }, { status: 401 });
   const token = process.env.INSTAGRAM_ACCESS_TOKEN;
   if (!token) {
     return NextResponse.json(
