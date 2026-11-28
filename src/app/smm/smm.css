@@ -28,77 +28,76 @@ body:has(.smm-page) .va-ai-root,body:has(.smm-page)>div[aria-label="Language sel
 @media(max-width:600px){.smm-building-upper{height:23px;padding:0 8px;font-size:5px}.smm-building-upper b{font-size:5px}.smm-floor-main:before{border-left-width:3px;border-right-width:3px}.smm-floor-bottom{height:72px}}
 
 
-/* Distinct, deliberately paced employee routines */
-.smm-agent-main{left:43%;bottom:39px;animation:smmPublishRoutine 18s ease-in-out infinite;animation-delay:-4s}
-.smm-agent-main .smm-agent-body{animation:smmPublishBody 18s ease-in-out infinite}
-.smm-agent-main .smm-agent-legs i{transform-origin:top center;animation:smmPublishLegs 18s ease-in-out infinite}
-.smm-agent-walker{left:8%;bottom:40px;animation:smmContentRoute 24s ease-in-out infinite;animation-delay:-11s}
-.smm-agent-coffee{right:10%;bottom:40px;animation:smmMediaBreak 21s ease-in-out infinite;animation-delay:-6s}
-.smm-agent-analyst{right:39%;bottom:39px;animation:smmReviewRoutine 16s ease-in-out infinite;animation-delay:-9s}
-.smm-agent-break{right:7%;bottom:42px;transform:scale(.78);animation:smmSchedulerRoutine 26s ease-in-out infinite;animation-delay:-17s}
-.smm-agent-break .smm-agent-body{transform-origin:top center;animation:smmSchedulerBody 26s ease-in-out infinite}
-.smm-agent-coffee .smm-cup{animation:smmCupLift 21s ease-in-out infinite;transform-origin:top center}
+/* Distinct, deliberately paced employee routines — v2 */
+.smm-agent-main{left:43%;bottom:39px;animation:smmPublishRoutine 22s ease-in-out infinite;animation-delay:-5s}
+.smm-agent-main .smm-agent-body{animation:smmPublishBody 22s ease-in-out infinite}
+.smm-agent-main .smm-agent-legs i{transform-origin:top center;animation:smmPublishLegs 22s ease-in-out infinite}
+.smm-agent-walker{left:12%;bottom:40px;animation:smmContentRoute 30s ease-in-out infinite;animation-delay:-13s}
+.smm-agent-coffee{right:10%;bottom:40px;animation:smmMediaBreak 28s ease-in-out infinite;animation-delay:-8s}
+.smm-agent-analyst{right:39%;bottom:39px;animation:smmReviewRoutine 24s ease-in-out infinite;animation-delay:-11s}
+.smm-agent-break{right:7%;bottom:42px;transform:scale(.78);animation:smmSchedulerRoutine 34s ease-in-out infinite;animation-delay:-19s}
+.smm-agent-break .smm-agent-body{transform-origin:top center;animation:smmSchedulerBody 34s ease-in-out infinite}
+.smm-agent-coffee .smm-cup{animation:smmCupLift 28s ease-in-out infinite;transform-origin:top center}
 
 @keyframes smmPublishRoutine{
-  0%,18%,27%{transform:translateY(7px) scaleY(.88);left:43%}
-  34%,43%{transform:translateY(0) scaleY(1);left:43%}
-  48%,58%{transform:translate(13px,-1px) rotate(5deg);left:43%}
-  64%,78%{transform:translateY(7px) scaleY(.88);left:43%}
-  84%,100%{transform:translateY(7px) scaleY(.88);left:43%}
+  0%,12%,22%{transform:translateY(7px) scaleY(.88);left:43%}
+  28%,38%{transform:translateY(0) scaleY(1);left:43%}
+  42%,48%{transform:translate(9px,-1px) rotate(4deg);left:43%}
+  54%,68%{transform:translateY(7px) scaleY(.88);left:43%}
+  74%,100%{transform:translateY(7px) scaleY(.88);left:43%}
 }
 @keyframes smmPublishBody{
-  0%,18%,27%,64%,100%{transform:rotate(0)}
-  34%,43%{transform:rotate(-5deg)}
-  48%,58%{transform:rotate(8deg)}
+  0%,12%,22%,54%,100%{transform:rotate(0)}
+  28%,38%{transform:rotate(-5deg)}
+  42%,48%{transform:rotate(6deg)}
 }
 @keyframes smmPublishLegs{
-  0%,18%,27%,64%,100%{transform:scaleY(.75) translateY(3px)}
-  34%,58%{transform:scaleY(1)}
+  0%,12%,22%,54%,100%{transform:scaleY(.75) translateY(3px)}
+  28%,48%{transform:scaleY(1)}
 }
 @keyframes smmContentRoute{
-  0%,12%{left:8%;transform:translateY(0) scaleX(1)}
-  18%,26%{left:8%;transform:translateY(-1px) scaleX(1)}
-  34%{left:29%;transform:translateY(-3px) scaleX(1)}
-  42%,49%{left:29%;transform:translateY(0) scaleX(1)}
-  58%{left:68%;transform:translateY(-3px) scaleX(1)}
-  66%,76%{left:68%;transform:translateY(0) scaleX(-1)}
-  86%{left:37%;transform:translateY(-2px) scaleX(-1)}
-  94%,100%{left:8%;transform:translateY(0) scaleX(1)}
+  0%,14%,22%{left:12%;transform:translateY(0) scaleX(1)}
+  29%{left:23%;transform:translateY(-2px) scaleX(1)}
+  35%,43%{left:23%;transform:translateY(0) scaleX(1)}
+  53%{left:48%;transform:translateY(-2px) scaleX(1)}
+  60%,68%{left:48%;transform:translateY(0) scaleX(-1)}
+  79%{left:32%;transform:translateY(-2px) scaleX(-1)}
+  86%,100%{left:12%;transform:translateY(0) scaleX(1)}
 }
 @keyframes smmMediaBreak{
-  0%,16%{right:10%;transform:translateY(7px) scale(.9)}
-  23%,34%{right:10%;transform:translateY(0) scale(.9)}
-  42%,50%{right:10%;transform:translateY(-5px) rotate(-8deg) scale(.9)}
-  58%{right:24%;transform:translateY(-2px) rotate(0) scale(.9)}
-  66%,74%{right:24%;transform:translateY(0) scale(.9)}
-  82%,90%{right:10%;transform:translateY(-3px) scale(.9)}
+  0%,18%,28%{right:10%;transform:translateY(7px) scale(.9)}
+  34%,43%{right:10%;transform:translateY(0) scale(.9)}
+  48%,55%{right:10%;transform:translateY(-4px) rotate(-7deg) scale(.9)}
+  62%{right:20%;transform:translateY(-2px) rotate(0) scale(.9)}
+  68%,76%{right:20%;transform:translateY(0) scale(.9)}
+  84%,92%{right:10%;transform:translateY(-2px) scale(.9)}
   100%{right:10%;transform:translateY(7px) scale(.9)}
 }
 @keyframes smmCupLift{
-  0%,38%,100%{transform:rotate(0) translateY(0)}
-  45%,58%{transform:rotate(-18deg) translateY(-5px)}
-  65%,72%{transform:rotate(0) translateY(0)}
+  0%,40%,100%{transform:rotate(0) translateY(0)}
+  46%,56%{transform:rotate(-16deg) translateY(-4px)}
+  63%,70%{transform:rotate(0) translateY(0)}
 }
 @keyframes smmReviewRoutine{
-  0%,22%,30%{transform:translateY(7px) scaleY(.88) rotate(0)}
-  38%,48%{transform:translateY(0) scaleY(1) rotate(-5deg)}
-  55%,64%{transform:translateY(-2px) scaleY(1) rotate(7deg)}
-  72%,82%{transform:translateY(7px) scaleY(.88) rotate(0)}
-  90%,100%{transform:translateY(7px) scaleY(.88) rotate(0)}
+  0%,18%,27%{transform:translateY(7px) scaleY(.88) rotate(0)}
+  34%,45%{transform:translateY(0) scaleY(1) rotate(-5deg)}
+  51%,60%{transform:translateY(-2px) scaleY(1) rotate(6deg)}
+  67%,78%{transform:translateY(7px) scaleY(.88) rotate(0)}
+  85%,100%{transform:translateY(7px) scaleY(.88) rotate(0)}
 }
 @keyframes smmSchedulerRoutine{
-  0%,15%,24%{transform:scale(.78) translateY(0)}
-  31%,39%{transform:scale(.78) translateY(-8px) rotate(-5deg)}
-  46%,54%{transform:scale(.78) translate(0,-2px) rotate(0)}
-  62%,70%{transform:scale(.78) translate(-15px,-1px) rotate(7deg)}
-  78%,88%{transform:scale(.78) translate(0,0) rotate(0)}
-  95%,100%{transform:scale(.78) translateY(0)}
+  0%,18%,28%{transform:scale(.78) translateY(0)}
+  35%,43%{transform:scale(.78) translateY(-6px) rotate(-4deg)}
+  50%,58%{transform:scale(.78) translate(0,-1px) rotate(0)}
+  65%,73%{transform:scale(.78) translate(-9px,-1px) rotate(5deg)}
+  81%,91%{transform:scale(.78) translate(0,0) rotate(0)}
+  96%,100%{transform:scale(.78) translateY(0)}
 }
 @keyframes smmSchedulerBody{
-  0%,15%,24%,78%,100%{transform:rotate(12deg)}
-  31%,39%{transform:rotate(-10deg)}
-  46%,54%{transform:rotate(0)}
-  62%,70%{transform:rotate(14deg)}
+  0%,18%,28%,81%,100%{transform:rotate(12deg)}
+  35%,43%{transform:rotate(-8deg)}
+  50%,58%{transform:rotate(0)}
+  65%,73%{transform:rotate(10deg)}
 }
 @media(prefers-reduced-motion:reduce){
   .smm-agent-main,.smm-agent-main .smm-agent-body,.smm-agent-main .smm-agent-legs i,.smm-agent-walker,.smm-agent-coffee,.smm-agent-analyst,.smm-agent-break,.smm-agent-break .smm-agent-body,.smm-agent-coffee .smm-cup{animation:none!important}
