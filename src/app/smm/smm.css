@@ -146,3 +146,37 @@ body:has(.smm-page) .va-ai-root,body:has(.smm-page)>div[aria-label="Language sel
   .smm-boss-shout{font-size:5px;bottom:89px}
 }
 @media(prefers-reduced-motion:reduce){.smm-boss-agent,.smm-boss-shout,.smm-boss-toilet{animation:none!important}}
+
+
+/* Director entrance moved to the left side of the office screen */
+.smm-boss-door{left:7%;transform:none}
+.smm-boss-agent{left:calc(7% + 15px);animation-name:smmBossJourneyLeft}
+.smm-boss-shout{left:calc(7% + 39px);animation-name:smmBossShoutLeft}
+.smm-boss-toilet{left:auto;right:4%;animation-name:smmBossWCLeft}
+@keyframes smmBossJourneyLeft{
+  0%,3%{opacity:0;left:calc(7% + 15px);transform:translateY(0)}
+  4%,7%{opacity:1;left:calc(7% + 15px);transform:translateY(0)}
+  9%,12%{opacity:1;left:20%;transform:translateY(0)}
+  14%,18%{opacity:1;left:20%;transform:translateY(-1px)}
+  25%{opacity:1;left:48%;transform:translateY(0)}
+  31%{opacity:1;left:82%;transform:translateY(-2px)}
+  34%,48%{opacity:0;left:110%;transform:translateY(0)}
+  54%{opacity:0;left:110%;transform:translateY(0) scaleX(-1)}
+  59%{opacity:1;left:82%;transform:translateY(-2px) scaleX(-1)}
+  64%,69%{opacity:1;left:48%;transform:translateY(0) scaleX(-1)}
+  72%,75%{opacity:1;left:20%;transform:translateY(0) scaleX(-1)}
+  78%,100%{opacity:0;left:calc(7% + 15px);transform:translateY(0)}
+}
+@keyframes smmBossShoutLeft{
+  0%,8%,19%,100%{opacity:0;transform:scale(.7)}
+  10%,17%{opacity:1;transform:scale(1)}
+}
+@keyframes smmBossWCLeft{
+  0%,31%,50%,100%{opacity:0}
+  35%,47%{opacity:1}
+}
+@media(max-width:600px){
+  .smm-boss-door{left:5%;transform:none}
+  .smm-boss-agent{left:calc(5% + 10px)}
+  .smm-boss-shout{left:calc(5% + 29px)}
+}
