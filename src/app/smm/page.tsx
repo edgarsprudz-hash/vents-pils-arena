@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
-import { useLanguage } from "../components/LanguageProvider";
 import "./smm.css";
 import PublishingOffice from "./PublishingOffice";
 
@@ -17,8 +16,12 @@ const copy = {
 };
 
 export default function SmmPage(){
- const router=useRouter(); const {language}=useLanguage(); const t=copy[language]||copy.en;
+ const router=useRouter();
+ const [language,setLanguage]=useState<"en"|"ru">("en");
+ const t=copy[language];
  const [loading,setLoading]=useState(true),[denied,setDenied]=useState(false),[data,setData]=useState<ApiData|null>(null),[busy,setBusy]=useState(false),[filter,setFilter]=useState<"ALL"|"IMAGE"|"VIDEO">("ALL"),[tab,setTab]=useState<Tab>("content"),[install,setInstall]=useState(false);
+ useEffect(()=>{const saved=localStorage.getItem("va-smm-language");if(saved==="ru"||saved==="en")setLanguage(saved);},[]);
+ useEffect(()=>{document.documentElement.lang=language;localStorage.setItem("va-smm-language",language);},[language]);
  useEffect(()=>{let active=true;(async()=>{if(!supabase){setDenied(true);setLoading(false);return;}const {data:{session}}=await supabase.auth.getSession();if(!session){router.replace("/login?next=/smm");return;}const {data:profile}=await supabase.from("profiles").select("role").eq("id",session.user.id).maybeSingle();if(!active)return;if(profile?.role!=="SUPER_ADMIN"){setDenied(true);setLoading(false);return;}await load();})();return()=>{active=false}},[router]);
  useEffect(()=>{if(typeof window!=="undefined"&&!window.matchMedia("(display-mode: standalone)").matches)setInstall(true)},[]);
  async function load(){setBusy(true);try{const r=await fetch("/api/instagram",{cache:"no-store"});setData(await r.json())}catch{setData({connected:false,error:"Unable to load Instagram data."})}finally{setBusy(false);setLoading(false)}}
@@ -26,10 +29,10 @@ export default function SmmPage(){
  const media=data?.media||[],visible=useMemo(()=>filter==="ALL"?media:media.filter(x=>filter==="VIDEO"?x.media_type==="VIDEO":x.media_type!=="VIDEO"),[filter,media]);
  const photos=media.filter(x=>x.media_type!=="VIDEO").length,videos=media.filter(x=>x.media_type==="VIDEO").length;
  if(loading)return <main className="smm-page"><div className="smm-loading">VENTSPILS ARENA / {t.loading}</div></main>;
- if(denied)return <main className="smm-page"><section className="smm-denied"><img src="/Screenshot%202026-11-27%20193616.png?v=3"/><span>PRIVATE SMM WORKSPACE</span><h1>{t.denied}</h1><p>{t.deniedText}</p><a href="/login?next=/smm">{t.login}</a></section></main>;
+ if(denied)return <main className="smm-page"><section className="smm-denied"><div className="smm-language-switch smm-denied-language"><button type="button" className={language==="ru"?"active":""} onClick={()=>setLanguage("ru")}>RU</button><button type="button" className={language==="en"?"active":""} onClick={()=>setLanguage("en")}>EN</button></div><img src="/Screenshot%202026-11-27%20193616.png?v=3"/><span>PRIVATE SMM WORKSPACE</span><h1>{t.denied}</h1><p>{t.deniedText}</p><a href="/login?next=/smm">{t.login}</a></section></main>;
  return <main className="smm-page">
   <aside className="smm-sidebar"><a href="/smm" className="smm-logo"><img src="/Screenshot%202026-11-27%20193616.png?v=3" alt="VENTSPILS ARENA"/></a><div className="smm-side-label">WORKSPACE</div>{(["content","publish","comments","analytics"] as Tab[]).map((x,i)=><button key={x} className={tab===x?"selected":""} onClick={()=>setTab(x)}><span className="smm-nav-no">0{i+1}</span>{t[x]}</button>)}<div className="smm-side-bottom"><span className="smm-green-dot"/> PRIVATE ACCESS<button onClick={logout}>{t.logout} ↗</button></div></aside>
-  <section className="smm-main"><header className="smm-top"><div><span>VENTSPILS ARENA / DIGITAL OPERATIONS</span><b>● {t.workspace}</b></div><button onClick={logout}>{t.logout}</button></header>
+  <section className="smm-main"><header className="smm-top"><div><span>VENTSPILS ARENA / DIGITAL OPERATIONS</span><b>● {t.workspace}</b></div><div className="smm-top-actions"><div className="smm-language-switch" aria-label="Language"><button type="button" className={language==="ru"?"active":""} onClick={()=>setLanguage("ru")}>RU</button><button type="button" className={language==="en"?"active":""} onClick={()=>setLanguage("en")}>EN</button></div><button onClick={logout}>{t.logout}</button></div></header>
    <div className="smm-content"><div className="smm-hero"><div><span className="smm-eyebrow">{t.eyebrow} / 001</span><h1>SOCIAL <i>STUDIO.</i></h1><p>{t.subtitle}</p></div><div className="smm-hero-mark">VA<span>EST. 2025</span></div></div>
     {install&&<div className="smm-install"><div><strong>{t.install}</strong><p>{t.installText}<br/><span>{t.installHelp}</span></p></div><button onClick={()=>setInstall(false)} aria-label={t.hide}>×</button></div>}
     <div className="smm-account"><div className="smm-ig-icon">IG</div><div className="smm-account-info"><span>{t.account}</span><strong>@{data?.profile?.username||"ventspilsarena"}</strong><small>INSTAGRAM GRAPH API · UNIFIED LOGIN</small></div><div className="smm-status"><i/>{data?.connected?t.connected:t.offline}</div></div>
@@ -58,7 +61,7 @@ export default function SmmPage(){
              <div className="smm-post-copy">
                <div>
                  <span>POST / {String(i + 1).padStart(2, "0")}</span>
-                 <time>{m.timestamp ? new Date(m.timestamp).toLocaleDateString(language === "ru" ? "ru-RU" : language === "lv" ? "lv-LV" : "en-GB") : "—"}</time>
+                 <time>{m.timestamp ? new Date(m.timestamp).toLocaleDateString(language === "ru" ? "ru-RU" : "en-GB") : "—"}</time>
                </div>
                <p>{m.caption || "—"}</p>
                <a href={m.permalink || "#"} target="_blank" rel="noreferrer">{t.open} ↗</a>
@@ -69,7 +72,7 @@ export default function SmmPage(){
      )}
       </div>
     )}
-    {tab === "publish" && <PublishingOffice />}
+    {tab === "publish" && <PublishingOffice language={language} />}
     {(tab === "comments" || tab === "analytics") && (
       <div className="smm-coming"><span>MODULE / 0{(["content","publish","comments","analytics"] as Tab[]).indexOf(tab)+1}</span><h2>{t.soon}</h2><p>{t.soonText}</p></div>
     )}
