@@ -180,3 +180,37 @@ body:has(.smm-page) .va-ai-root,body:has(.smm-page)>div[aria-label="Language sel
   .smm-boss-agent{left:calc(5% + 10px)}
   .smm-boss-shout{left:calc(5% + 29px)}
 }
+
+
+/* MODULE 02.1 — editorial workspace */
+.smm-workspace{margin:34px 0 30px}
+.smm-workspace-title{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:16px;padding-bottom:15px;border-bottom:1px solid #34353c}
+.smm-workspace-title h3{margin:7px 0 5px;font:900 32px 'Barlow Condensed',Impact,sans-serif;letter-spacing:.3px}
+.smm-workspace-title p{margin:0;color:#777;font-size:7px;letter-spacing:1.4px}
+.smm-workspace-status{display:flex;align-items:center;gap:7px;color:#a6a8ad;font-size:7px;letter-spacing:1px}
+.smm-workspace-status i{width:6px;height:6px;border-radius:50%;background:#ef454d;box-shadow:0 0 9px #ef454d}
+.smm-workspace-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.smm-work-card{min-width:0;padding:17px 18px;border:1px solid #303239;background:linear-gradient(145deg,#15171c,#0f1014);box-shadow:0 8px 25px #0003}
+.smm-work-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:11px;border-bottom:1px solid #303138;color:#ef6269;font-size:7px;font-weight:900;letter-spacing:1.2px}
+.smm-work-card-head b{color:#777;font-size:6px;letter-spacing:1px}
+.smm-work-card h4{margin:15px 0 13px;color:#eee;font:900 19px 'Barlow Condensed',Impact,sans-serif;letter-spacing:.5px}
+.smm-work-card ul{list-style:none;padding:0;margin:0}
+.smm-work-card li{padding:10px 0;border-top:1px solid #282a30;display:flex;flex-direction:column;gap:4px}
+.smm-work-card li:first-child{border-top:0}
+.smm-work-card li b,.smm-prompt-item>b{color:#e6e6e8;font-size:8px;letter-spacing:.8px}
+.smm-work-card li span{color:#8f9198;font-size:9px;line-height:1.55}
+.smm-prompt-item{padding:10px 0;border-top:1px solid #282a30}
+.smm-prompt-item:first-of-type{border-top:0}
+.smm-prompt-item p{margin:6px 0 8px;color:#9a9ca3;font-size:9px;line-height:1.6}
+.smm-prompt-item button{padding:6px 9px;border:1px solid #653039;background:#241317;color:#ff858b;font-size:6px;font-weight:900;letter-spacing:1px;cursor:pointer}
+.smm-prompt-item button:hover{background:#ef3038;color:white;border-color:#ef3038}
+.smm-release-steps{display:flex;flex-direction:column}
+.smm-release-steps>div{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid #282a30}
+.smm-release-steps>div:first-child{border-top:0}
+.smm-release-steps i{width:25px;height:25px;flex-shrink:0;display:grid;place-items:center;border:1px solid #603039;color:#ef6269;font-style:normal;font-size:8px}
+.smm-release-steps span{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.smm-release-steps b{color:#e6e6e8;font-size:8px;letter-spacing:.7px}
+.smm-release-steps small{color:#85878e;font-size:8px}
+.smm-release-steps em{color:#c56b72;font-style:normal;font-size:6px;letter-spacing:.7px;text-align:right}
+.smm-work-card-foot{margin:12px 0 0;padding-top:10px;border-top:1px solid #303138;color:#777;font-size:7px;line-height:1.5}
+@media(max-width:700px){.smm-workspace-grid{grid-template-columns:1fr}.smm-workspace-title{align-items:flex-start;flex-direction:column;gap:8px}.smm-workspace-title h3{font-size:28px}.smm-work-card{padding:14px}.smm-release-steps em{font-size:5px}}
