@@ -91,17 +91,44 @@ export async function GET(request: NextRequest) {
   if (!token) return NextResponse.json({ connected: false, error: "INSTAGRAM_ACCESS_TOKEN is not configured in Vercel Production." }, { status: 503 });
 
   try {
-    const assigned = await graphGet("me/assigned_instagram_accounts", token);
-    const account = Array.isArray(assigned.data) ? assigned.data[0] : undefined;
-    if (!account?.id) {
-      return NextResponse.json({
-        connected: false,
-        error: "No Instagram account is assigned to this Meta token. Check the Instagram asset assignment and configuration permissions in Meta.",
-        diagnostic: { accountAssigned: false },
-      }, { status: 403 });
+    // Resolve the professional Instagram account through the available Meta token flow.
+    // System User tokens can expose assigned_instagram_accounts; user/page tokens may expose it through /me/accounts.
+    let accountId: string | null = null;
+    let accountResolution: "assigned_instagram_accounts" | "facebook_page" | "configured_account_id" = "assigned_instagram_accounts";
+
+    try {
+      const assigned = await graphGet("me/assigned_instagram_accounts", token);
+      const account = Array.isArray(assigned.data) ? assigned.data[0] : undefined;
+      if (account?.id) accountId = String(account.id);
+    } catch {
+      // Continue with the Facebook Page association fallback.
     }
 
-    const profile = await graphGet(encodeURIComponent(String(account.id)), token, {
+    if (!accountId) {
+      try {
+        const pages = await graphGet("me/accounts", token, {
+          fields: "id,name,instagram_business_account{id,username,account_type}",
+          limit: "100",
+        });
+        const page = (Array.isArray(pages.data) ? pages.data : []).find(
+          (item: GraphObject) => item?.instagram_business_account?.id,
+        );
+        if (page?.instagram_business_account?.id) {
+          accountId = String(page.instagram_business_account.id);
+          accountResolution = "facebook_page";
+        }
+      } catch {
+        // Continue with the known project account ID; the token must still have access to read it.
+      }
+    }
+
+    // Existing VENTSPILS ARENA Instagram professional account ID.
+    if (!accountId) {
+      accountId = process.env.INSTAGRAM_ACCOUNT_ID || "1784146067867066";
+      accountResolution = "configured_account_id";
+    }
+
+    const profile = await graphGet(encodeURIComponent(accountId), token, {
       fields: "id,username,account_type,media_count,followers_count",
     });
     const until = Math.floor(Date.now() / 1000);
@@ -150,7 +177,8 @@ export async function GET(request: NextRequest) {
         scopes,
       },
       diagnostic: {
-        accountAssigned: true,
+        accountAssigned: accountResolution !== "configured_account_id",
+        accountResolution,
         professionalAccountType: profile.account_type || null,
         insightsPermission,
       },
