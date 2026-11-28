@@ -224,3 +224,27 @@ body:has(.smm-page) .va-ai-root,body:has(.smm-page)>div[aria-label="Language sel
 .smm-denied-language{position:absolute;right:14px;top:14px}
 .smm-top-actions>button{cursor:pointer}
 @media(max-width:650px){.smm-top-actions{gap:7px}.smm-language-switch{padding:2px}.smm-language-switch button{min-width:29px;padding:6px 5px}.smm-top-actions>button{padding:6px 7px}}
+
+
+/* Daily AI editorial board */
+.smm-workspace-title{gap:18px;align-items:flex-start}
+.smm-workspace-actions{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.smm-workspace-actions>button{border:1px solid #8e3039;background:#a92934;color:#fff;padding:10px 14px;font:800 10px inherit;letter-spacing:1px;cursor:pointer}
+.smm-workspace-actions>button:disabled{opacity:.55;cursor:wait}
+.smm-daily-updated{display:block;color:#898b92;font-size:9px;letter-spacing:.7px;margin-top:8px}
+.smm-daily-error{padding:10px 13px;border:1px solid #71323a;background:#251317;color:#f0a2a7;font-size:11px;margin:12px 0}
+.smm-work-card ul{list-style:none;padding:0;margin:0}
+.smm-work-card li{display:flex;flex-direction:column;gap:5px;padding:11px 0;border-top:1px solid #ffffff12}
+.smm-work-card li b{font-size:10px;color:#eee;letter-spacing:.7px}
+.smm-work-card li span{font-size:11px;line-height:1.55;color:#a6a8ad}
+.smm-prompt-item{padding:12px 0;border-top:1px solid #ffffff12}
+.smm-prompt-item>b{font-size:10px;color:#eee;letter-spacing:.7px}
+.smm-prompt-item p{font-size:11px;line-height:1.6;color:#a6a8ad;margin:8px 0}
+.smm-prompt-item button{border:1px solid #45474e;background:#17191e;color:#f1f1f1;padding:7px 10px;font-size:9px;letter-spacing:.7px;cursor:pointer}
+.smm-release-steps>div{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid #ffffff12}
+.smm-release-steps>div>i{font-style:normal;color:#e54b55;font-weight:800;font-size:11px}
+.smm-release-steps>div>span{display:flex;flex-direction:column;gap:4px;flex:1}
+.smm-release-steps>div>span b{font-size:10px;color:#eee}
+.smm-release-steps>div>span small{font-size:10px;color:#999;line-height:1.4}
+.smm-release-steps>div>em{font-style:normal;color:#d66b72;font-size:8px;letter-spacing:.6px;text-align:right}
+@media(max-width:600px){.smm-workspace-title{flex-direction:column}.smm-workspace-actions{align-items:flex-start;width:100%}.smm-workspace-actions>button{width:100%}.smm-release-steps>div{align-items:flex-start;flex-wrap:wrap}.smm-release-steps>div>em{margin-left:28px}}
