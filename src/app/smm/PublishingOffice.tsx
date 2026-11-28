@@ -74,6 +74,71 @@ export default function PublishingOffice() {
       <div className="smm-building-base"><span>VENTSPILS ARENA / DIGITAL CAMPUS</span><span>LATVIA · 2026</span></div>
     </div>
 
+
+    <div className="smm-workspace">
+      <div className="smm-workspace-title">
+        <div><span className="smm-eyebrow">WORKSPACE / 02.1</span><h3>CONTENT CONTROL ROOM</h3><p>IDEAS · PROMPTS · IMPROVEMENTS · PUBLISHING PLAN</p></div>
+        <span className="smm-workspace-status"><i /> EDITORIAL BOARD</span>
+      </div>
+
+      <div className="smm-workspace-grid">
+        <article className="smm-work-card smm-ideas-card">
+          <div className="smm-work-card-head"><span>01 / IDEA LAB</span><b>IDEAS</b></div>
+          <h4>WHAT SHOULD WE CREATE?</h4>
+          <ul>
+            <li><b>TOURNAMENT DROP</b><span>Announce the next tournament with a short cinematic teaser and registration date.</span></li>
+            <li><b>PLAYER SPOTLIGHT</b><span>Introduce participants, teams and standout moments from the community.</span></li>
+            <li><b>BEHIND THE ARENA</b><span>Show preparation, equipment, venue setup and the people behind each event.</span></li>
+            <li><b>WEEKLY ARENA UPDATE</b><span>One compact recap: registrations, upcoming events and important news.</span></li>
+          </ul>
+        </article>
+
+        <article className="smm-work-card smm-prompts-card">
+          <div className="smm-work-card-head"><span>02 / PROMPT LIBRARY</span><b>AI INPUTS</b></div>
+          <h4>READY-TO-USE PROMPTS</h4>
+          <div className="smm-prompt-item">
+            <b>01 — SOCIAL POST</b>
+            <p>Create a premium, concise Latvian social media post for VENTSPILS ARENA. Focus on the tournament platform, make the key information clear, add a strong opening line and one direct call to action. No hashtags, no emojis, no exaggerated claims.</p>
+            <button type="button" onClick={() => navigator.clipboard?.writeText("Create a premium, concise Latvian social media post for VENTSPILS ARENA. Focus on the tournament platform, make the key information clear, add a strong opening line and one direct call to action. No hashtags, no emojis, no exaggerated claims.")}>COPY PROMPT ↗</button>
+          </div>
+          <div className="smm-prompt-item">
+            <b>02 — VIDEO CONCEPT</b>
+            <p>Develop a 10–15 second premium motion-design concept for VENTSPILS ARENA. The platform supports multiple games and tournament formats. Use a minimal, cinematic visual direction and finish with a clear registration call to action.</p>
+            <button type="button" onClick={() => navigator.clipboard?.writeText("Develop a 10–15 second premium motion-design concept for VENTSPILS ARENA. The platform supports multiple games and tournament formats. Use a minimal, cinematic visual direction and finish with a clear registration call to action.")}>COPY PROMPT ↗</button>
+          </div>
+          <div className="smm-prompt-item">
+            <b>03 — CONTENT AUDIT</b>
+            <p>Review this VENTSPILS ARENA post. Identify what is unclear, weak or missing. Improve the hook, structure, visual direction and call to action. Keep the brand voice direct, modern and professional.</p>
+            <button type="button" onClick={() => navigator.clipboard?.writeText("Review this VENTSPILS ARENA post. Identify what is unclear, weak or missing. Improve the hook, structure, visual direction and call to action. Keep the brand voice direct, modern and professional.")}>COPY PROMPT ↗</button>
+          </div>
+        </article>
+
+        <article className="smm-work-card smm-improve-card">
+          <div className="smm-work-card-head"><span>03 / QUALITY CONTROL</span><b>IMPROVEMENTS</b></div>
+          <h4>WHAT NEEDS TO BE BETTER?</h4>
+          <ul>
+            <li><b>STRONGER OPENING</b><span>First 2 seconds of every Reel must communicate the event or create curiosity.</span></li>
+            <li><b>ONE CLEAR MESSAGE</b><span>Avoid mixing registration, rules and announcements in one overloaded post.</span></li>
+            <li><b>CONSISTENT VISUALS</b><span>Keep typography, spacing and the dark graphite / red identity consistent.</span></li>
+            <li><b>REAL CALL TO ACTION</b><span>Use one next step: register, view the schedule or visit the platform.</span></li>
+            <li><b>CHECK BEFORE POSTING</b><span>Verify dates, prices, game format, registration link and Latvian spelling.</span></li>
+          </ul>
+        </article>
+
+        <article className="smm-work-card smm-publish-plan-card">
+          <div className="smm-work-card-head"><span>04 / RELEASE DESK</span><b>PUBLISHING PLAN</b></div>
+          <h4>BEFORE CONTENT GOES LIVE</h4>
+          <div className="smm-release-steps">
+            <div><i>01</i><span><b>IDEA SELECTED</b><small>Choose the objective and audience</small></span><em>PLANNING</em></div>
+            <div><i>02</i><span><b>CONTENT PREPARED</b><small>Text, visual and video are ready</small></span><em>IN PROGRESS</em></div>
+            <div><i>03</i><span><b>QUALITY CHECK</b><small>Check facts, language and links</small></span><em>REQUIRED</em></div>
+            <div><i>04</i><span><b>READY TO PUBLISH</b><small>Final approval before release</small></span><em>WAITING</em></div>
+          </div>
+          <p className="smm-work-card-foot">Planning board only — direct Instagram publishing is not connected yet.</p>
+        </article>
+      </div>
+    </div>
+
     <div className="smm-agent-console">
       <div className="smm-agent-console-head"><div><span className="smm-eyebrow">AI WORKFORCE</span><h3>OFFICE ACTIVITY</h3></div><span className="smm-office-live"><i /> ANIMATED PREVIEW</span></div>
       <div className="smm-agent-list">
