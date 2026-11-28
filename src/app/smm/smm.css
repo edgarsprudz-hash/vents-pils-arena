@@ -102,3 +102,47 @@ body:has(.smm-page) .va-ai-root,body:has(.smm-page)>div[aria-label="Language sel
 @media(prefers-reduced-motion:reduce){
   .smm-agent-main,.smm-agent-main .smm-agent-body,.smm-agent-main .smm-agent-legs i,.smm-agent-walker,.smm-agent-coffee,.smm-agent-analyst,.smm-agent-break,.smm-agent-break .smm-agent-body,.smm-agent-coffee .smm-cup{animation:none!important}
 }
+
+/* Director's two-minute office routine */
+.smm-boss-door{position:absolute;z-index:2;left:50%;top:20px;transform:translateX(-50%);width:42px;height:76px;background:linear-gradient(90deg,#090b0f,#272b31 45%,#111419);border:3px solid #565b63;border-bottom:0;box-shadow:inset 0 0 0 2px #090a0d,0 0 16px #0009}
+.smm-boss-door:before{content:"";position:absolute;top:7px;left:5px;right:5px;height:50px;border:1px solid #777b80;background:linear-gradient(135deg,#252a30,#101318)}
+.smm-boss-door:after{content:"";position:absolute;right:7px;top:38px;width:3px;height:3px;border-radius:50%;background:#e2b96e}
+.smm-boss-door span{position:absolute;top:-12px;left:50%;transform:translateX(-50%);white-space:nowrap;color:#c1c3c7;font-size:5px;letter-spacing:1px}
+.smm-boss-door i{position:absolute;bottom:0;left:0;right:0;height:3px;background:#a72d36;box-shadow:0 0 8px #ef3038}
+.smm-boss-route{position:absolute;z-index:9;inset:0;pointer-events:none;overflow:hidden}
+.smm-boss-agent{left:calc(50% - 12px);bottom:39px;opacity:0;animation:smmBossJourney 120s linear infinite;animation-delay:-2s}
+.smm-boss-agent .smm-agent-head{background:#17191e;border-color:#a9adb4}
+.smm-boss-agent .smm-agent-body{background:linear-gradient(90deg,#08090c,#171a20 55%,#08090c);border-color:#9b3038}
+.smm-boss-agent .smm-agent-body i{height:16px;width:5px;left:8px;background:#c8a15b}
+.smm-boss-agent .smm-agent-legs i{height:16px;background:#08090c}
+.smm-boss-shout{position:absolute;left:calc(50% + 13px);bottom:100px;padding:7px 9px;background:#a92530;color:white;border:1px solid #ff7b82;font-size:7px;font-weight:900;letter-spacing:.7px;white-space:nowrap;opacity:0;transform:scale(.7);transform-origin:left bottom;animation:smmBossShout 120s linear infinite;animation-delay:-2s;box-shadow:0 4px 16px #0009}
+.smm-boss-toilet{position:absolute;left:4px;bottom:52px;padding:4px 6px;border:1px solid #6c737b;background:#15191e;color:#ddd;font-size:6px;letter-spacing:1px;opacity:0;animation:smmBossWC 120s linear infinite;animation-delay:-2s}
+@keyframes smmBossJourney{
+  0%,3%{opacity:0;left:calc(50% - 12px);transform:translateY(0)}
+  4%,7%{opacity:1;left:calc(50% - 12px);transform:translateY(0)}
+  9%,12%{opacity:1;left:calc(50% + 22px);transform:translateY(0)}
+  14%,18%{opacity:1;left:calc(50% + 22px);transform:translateY(-1px)}
+  25%{opacity:1;left:72%;transform:translateY(0)}
+  31%{opacity:1;left:88%;transform:translateY(-2px)}
+  34%,48%{opacity:0;left:110%;transform:translateY(0)}
+  54%{opacity:0;left:110%;transform:translateY(0) scaleX(-1)}
+  59%{opacity:1;left:78%;transform:translateY(-2px) scaleX(-1)}
+  64%,69%{opacity:1;left:calc(50% + 22px);transform:translateY(0) scaleX(-1)}
+  72%,75%{opacity:1;left:calc(50% - 12px);transform:translateY(0) scaleX(-1)}
+  78%,100%{opacity:0;left:calc(50% - 12px);transform:translateY(0)}
+}
+@keyframes smmBossShout{
+  0%,8%,19%,100%{opacity:0;transform:scale(.7)}
+  10%,17%{opacity:1;transform:scale(1)}
+}
+@keyframes smmBossWC{
+  0%,31%,50%,100%{opacity:0}
+  35%,47%{opacity:1}
+}
+@media(max-width:600px){
+  .smm-boss-door{top:18px;width:30px;height:58px}
+  .smm-boss-door:before{height:38px}
+  .smm-boss-agent{transform:scale(.8);transform-origin:bottom center}
+  .smm-boss-shout{font-size:5px;bottom:89px}
+}
+@media(prefers-reduced-motion:reduce){.smm-boss-agent,.smm-boss-shout,.smm-boss-toilet{animation:none!important}}
