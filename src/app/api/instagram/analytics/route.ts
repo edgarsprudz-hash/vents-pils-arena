@@ -90,6 +90,7 @@ export async function GET(request: NextRequest) {
   const token = process.env.INSTAGRAM_ACCESS_TOKEN;
   if (!token) return NextResponse.json({ connected: false, error: "INSTAGRAM_ACCESS_TOKEN is not configured in Vercel Production." }, { status: 503 });
 
+  let diagnosticAccountId: string | null = null;
   try {
     // Resolve the professional Instagram account through the available Meta token flow.
     // System User tokens can expose assigned_instagram_accounts; user/page tokens may expose it through /me/accounts.
@@ -128,6 +129,7 @@ export async function GET(request: NextRequest) {
       accountResolution = "configured_account_id";
     }
 
+    diagnosticAccountId = accountId;
     const profile = await graphGet(encodeURIComponent(accountId), token, {
       fields: "id,username,account_type,media_count,followers_count",
     });
@@ -206,10 +208,48 @@ export async function GET(request: NextRequest) {
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Instagram analytics request failed.";
+    const metaCode = (error as any)?.metaCode ?? null;
+    const metaSubcode = (error as any)?.metaSubcode ?? null;
+
+    // Safely inspect the token's identity and visible permissions without ever returning the token.
+    const [identity, permissions, assigned, pages] = await Promise.all([
+      graphGet("me", token, { fields: "id,name" }).catch((e: any) => ({ diagnosticError: e?.message || "unavailable" })),
+      graphGet("me/permissions", token).catch((e: any) => ({ diagnosticError: e?.message || "unavailable" })),
+      graphGet("me/assigned_instagram_accounts", token, { fields: "id,username" }).catch((e: any) => ({ diagnosticError: e?.message || "unavailable" })),
+      graphGet("me/accounts", token, { fields: "id,name,instagram_business_account{id,username,account_type}", limit: "100" }).catch((e: any) => ({ diagnosticError: e?.message || "unavailable" })),
+    ]);
+    const permissionRows = Array.isArray(permissions?.data) ? permissions.data : [];
+    const grantedPermissions = permissionRows
+      .filter((item: GraphObject) => item?.status === "granted")
+      .map((item: GraphObject) => String(item.permission));
+    const assignedAccounts = Array.isArray(assigned?.data)
+      ? assigned.data.map((item: GraphObject) => ({ id: item.id, username: item.username || null }))
+      : [];
+    const pageAccounts = Array.isArray(pages?.data)
+      ? pages.data.filter((item: GraphObject) => item?.instagram_business_account?.id).map((item: GraphObject) => ({
+          pageId: item.id,
+          pageName: item.name || null,
+          instagramAccountId: item.instagram_business_account.id,
+          username: item.instagram_business_account.username || null,
+          accountType: item.instagram_business_account.account_type || null,
+        }))
+      : [];
+
     return NextResponse.json({
       connected: false,
       error: message,
       diagnostic: {
+        attemptedInstagramAccountId: diagnosticAccountId,
+        metaCode,
+        metaSubcode,
+        tokenIdentity: identity?.id ? { id: identity.id, name: identity.name || null } : null,
+        tokenIdentityError: identity?.diagnosticError || null,
+        grantedPermissions,
+        permissionsError: permissions?.diagnosticError || null,
+        assignedInstagramAccounts: assignedAccounts,
+        assignedInstagramAccountsError: assigned?.diagnosticError || null,
+        facebookPagesWithInstagram: pageAccounts,
+        facebookPagesError: pages?.diagnosticError || null,
         likelyPermissionOrAssetIssue: /permission|permissions|access|OAuth|unsupported get request|does not exist/i.test(message),
       },
     }, { status: 502 });
