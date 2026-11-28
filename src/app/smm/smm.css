@@ -214,3 +214,13 @@ body:has(.smm-page) .va-ai-root,body:has(.smm-page)>div[aria-label="Language sel
 .smm-release-steps em{color:#c56b72;font-style:normal;font-size:6px;letter-spacing:.7px;text-align:right}
 .smm-work-card-foot{margin:12px 0 0;padding-top:10px;border-top:1px solid #303138;color:#777;font-size:7px;line-height:1.5}
 @media(max-width:700px){.smm-workspace-grid{grid-template-columns:1fr}.smm-workspace-title{align-items:flex-start;flex-direction:column;gap:8px}.smm-workspace-title h3{font-size:28px}.smm-work-card{padding:14px}.smm-release-steps em{font-size:5px}}
+
+/* SMM language selector */
+.smm-top-actions{display:flex;align-items:center;gap:12px}
+.smm-language-switch{display:inline-flex;align-items:center;padding:3px;border:1px solid #393a42;background:#101115;gap:2px}
+.smm-language-switch button{min-width:34px;padding:7px 8px;border:1px solid transparent;background:transparent;color:#92939a;font-size:8px;font-weight:900;letter-spacing:1px;cursor:pointer}
+.smm-language-switch button.active{background:#ef3038;border-color:#ef3038;color:#fff}
+.smm-denied{position:relative}
+.smm-denied-language{position:absolute;right:14px;top:14px}
+.smm-top-actions>button{cursor:pointer}
+@media(max-width:650px){.smm-top-actions{gap:7px}.smm-language-switch{padding:2px}.smm-language-switch button{min-width:29px;padding:6px 5px}.smm-top-actions>button{padding:6px 7px}}
