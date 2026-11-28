@@ -35,6 +35,12 @@ export default function PublishingOffice() {
         <div className="smm-floor-header"><span>02 / PUBLISHING DEPARTMENT</span><span>05 AI EMPLOYEES · ACTIVE FLOOR</span></div>
         <div className="smm-office-interior">
           <div className="smm-office-window"><span>VENTSPILS</span><b>ARENA</b><i /></div>
+          <div className="smm-boss-door" aria-label="Boss office door"><span>DIRECTOR</span><i /></div>
+          <div className="smm-boss-route" aria-hidden="true">
+            <Agent className="smm-boss-agent" label="Office director on his two-minute routine" />
+            <span className="smm-boss-shout">ВСЕ РАБОТАЕМ!</span>
+            <span className="smm-boss-toilet">WC</span>
+          </div>
 
           <div className="smm-office-room smm-room-left">
             <div className="smm-wall-shelf"><i /><i /><i /></div>
