@@ -1,156 +1,120 @@
 "use client";
 
-const employees = [
-  ["Publishing Agent", "P", "PUBLISHING DESK", "AT WORK"],
-  ["Content Agent", "C", "CONTENT TEAM", "ON THE MOVE"],
-  ["Media Agent", "M", "MEDIA STUDIO", "EDITING"],
-  ["Scheduler Agent", "S", "SCHEDULING", "PLANNING"],
-  ["Analytics Agent", "A", "QUALITY CONTROL", "REVIEWING"],
-];
+type Item = { title:string; description:string };
+type PromptItem = { title:string; prompt:string };
+type PlanItem = { title:string; description:string; status:string };
+type DailyBoard = { ideas:Item[]; prompts:PromptItem[]; improvements:Item[]; plan:PlanItem[] };
 
 function Agent({ className = "", label }: { className?: string; label?: string }) {
-  return <div className={`smm-agent ${className}`} aria-label={label || "AI employee"}>
-    <div className="smm-agent-head"><i /></div>
-    <div className="smm-agent-body"><i /></div>
-    <div className="smm-agent-legs"><i /><i /></div>
+  return <div className={"smm-agent " + className} aria-label={label || "AI employee"}>
+    <div className="smm-agent-head"><i /></div><div className="smm-agent-body"><i /></div><div className="smm-agent-legs"><i /><i /></div>
   </div>;
 }
 
-export default function PublishingOffice({ language = "en" }: { language: "en" | "ru" }) {
-  const ru = language === "ru";
-  const tr = (en: string, ruText: string) => ru ? ruText : en;
+export default function PublishingOffice({ language = "en", dailyContent, updatedAt, loading, error, onRefresh }: {
+  language:"en"|"ru"; dailyContent:DailyBoard|null; updatedAt:string|null; loading:boolean; error:string|null; onRefresh:()=>void;
+}) {
+  const ru=language==="ru";
+  const fallback:DailyBoard = ru ? {
+    ideas:[
+      {title:"АНОНС ТУРНИРА",description:"Подготовь короткий кинематографичный тизер ближайшего подтверждённого турнира и укажи только проверенные дату и условия регистрации."},
+      {title:"ИГРОК НЕДЕЛИ",description:"Покажи участника или команду сообщества: короткое знакомство, игровой момент и ссылка на платформу."},
+      {title:"ЗА КУЛИСАМИ ARENA",description:"Покажи подготовку площадки, оборудования и команды организаторов без постановочных обещаний."},
+      {title:"ПЛАТФОРМА ДЛЯ РАЗНЫХ ИГР",description:"Объясни, как VENTSPILS ARENA объединяет турниры по разным играм и форматам."}
+    ],
+    prompts:[
+      {title:"СОЦИАЛЬНАЯ ПУБЛИКАЦИЯ",prompt:"Create a premium, concise Latvian social media post for VENTSPILS ARENA. Focus on the multi-game tournament platform, make verified information clear, add a strong opening and one direct call to action. No hashtags, no emojis, no invented facts."},
+      {title:"КОНЦЕПЦИЯ REELS",prompt:"Develop a 10–15 second premium motion-design concept for VENTSPILS ARENA, a multi-game tournament platform. Use a minimal cinematic direction, strong pacing and a clear registration call to action. Keep the graphite and red identity."},
+      {title:"АУДИТ КОНТЕНТА",prompt:"Audit this VENTSPILS ARENA post. Identify unclear or weak parts, then improve the hook, structure, visual direction and CTA. Verify all dates, prices, game formats and links; never invent missing facts."}
+    ],
+    improvements:[
+      {title:"ПЕРВЫЕ 2 СЕКУНДЫ",description:"Сразу покажи суть события или сильный игровой момент — не начинай ролик с длинного логотипа."},
+      {title:"ОДНА ЦЕЛЬ НА ПОСТ",description:"Разделяй анонс, правила, регистрацию и результаты на отдельные публикации."},
+      {title:"ЕДИНЫЙ ВИЗУАЛ",description:"Сохраняй графитовую основу, красный акцент, аккуратную типографику и стабильные отступы."},
+      {title:"ПРОВЕРКА ФАКТОВ",description:"Перед выпуском проверь дату, формат игры, цену, ссылку и латышский текст."}
+    ],
+    plan:[
+      {title:"ВЫБРАТЬ ТЕМУ",description:"Определи цель публикации и целевую аудиторию.",status:"ПЛАН"},
+      {title:"ПОДГОТОВИТЬ МАТЕРИАЛ",description:"Собери текст, визуал и короткую версию для Stories.",status:"В РАБОТЕ"},
+      {title:"ПРОВЕРИТЬ",description:"Проверь факты, язык, ссылки и фирменный стиль.",status:"ОБЯЗАТЕЛЬНО"},
+      {title:"УТВЕРДИТЬ ВЫПУСК",description:"Получить финальное подтверждение перед публикацией.",status:"ОЖИДАЕТ"}
+    ]
+  } : {
+    ideas:[
+      {title:"TOURNAMENT ANNOUNCEMENT",description:"Create a short cinematic teaser for the next confirmed tournament. Include only verified dates and registration details."},
+      {title:"PLAYER SPOTLIGHT",description:"Feature a community player or team with a short introduction, a strong gameplay moment and a platform link."},
+      {title:"BEHIND THE ARENA",description:"Show venue preparation, equipment and the people organizing events without staged claims."},
+      {title:"MULTI-GAME PLATFORM",description:"Explain how VENTSPILS ARENA brings tournaments across different games and formats together."}
+    ],
+    prompts:[
+      {title:"SOCIAL MEDIA POST",prompt:"Create a premium, concise Latvian social media post for VENTSPILS ARENA. Focus on the multi-game tournament platform, make verified information clear, add a strong opening and one direct call to action. No hashtags, no emojis, no invented facts."},
+      {title:"REELS CONCEPT",prompt:"Develop a 10–15 second premium motion-design concept for VENTSPILS ARENA, a multi-game tournament platform. Use a minimal cinematic direction, strong pacing and a clear registration call to action. Keep the graphite and red identity."},
+      {title:"CONTENT AUDIT",prompt:"Audit this VENTSPILS ARENA post. Identify unclear or weak parts, then improve the hook, structure, visual direction and CTA. Verify all dates, prices, game formats and links; never invent missing facts."}
+    ],
+    improvements:[
+      {title:"FIRST 2 SECONDS",description:"Show the event or a strong gameplay moment immediately. Avoid a long logo intro."},
+      {title:"ONE OBJECTIVE PER POST",description:"Separate announcements, rules, registration and results into focused publications."},
+      {title:"CONSISTENT VISUALS",description:"Keep the graphite base, red accent, clean typography and consistent spacing."},
+      {title:"FACT CHECK",description:"Verify the date, game format, price, registration link and Latvian copy before release."}
+    ],
+    plan:[
+      {title:"SELECT THE TOPIC",description:"Define the objective and intended audience.",status:"PLANNING"},
+      {title:"PREPARE THE ASSETS",description:"Prepare copy, visuals and a short Stories version.",status:"IN PROGRESS"},
+      {title:"QUALITY REVIEW",description:"Check facts, language, links and brand consistency.",status:"REQUIRED"},
+      {title:"APPROVE RELEASE",description:"Get final approval before publishing.",status:"WAITING"}
+    ]
+  };
+  const board=dailyContent||fallback;
+  const text=(en:string,ruText:string)=>ru?ruText:en;
+  const dateLabel=updatedAt?new Date(updatedAt).toLocaleString(ru?"ru-RU":"en-GB",{dateStyle:"medium",timeStyle:"short"}):text("Not generated yet","Ещё не обновлялось");
+  const copyPrompt=async(value:string)=>{try{await navigator.clipboard.writeText(value)}catch{}};
   return <section className="smm-publish-office">
     <div className="smm-section-head smm-publish-heading">
-      <div><span className="smm-eyebrow">MODULE / 02</span><h2>{ru ? "ШТАБ ПУБЛИКАЦИЙ" : "PUBLISHING HQ"}</h2><p>{ru ? "ОТДЕЛ УПРАВЛЕНИЯ СОЦСЕТЯМИ" : "THE SOCIAL MEDIA OPERATIONS FLOOR"}</p></div>
-      <span className="smm-office-live"><i /> OFFICE SIMULATION</span>
+      <div><span className="smm-eyebrow">{text("MODULE","МОДУЛЬ")} / 02</span><h2>{text("PUBLISHING HQ","ШТАБ ПУБЛИКАЦИЙ")}</h2><p>{text("THE SOCIAL MEDIA OPERATIONS FLOOR","ОТДЕЛ УПРАВЛЕНИЯ СОЦСЕТЯМИ")}</p></div>
+      <span className="smm-office-live"><i /> {text("OFFICE SIMULATION","СИМУЛЯЦИЯ ОФИСА")}</span>
     </div>
 
-    <div className="smm-building" aria-label="Three-floor VENTSPILS ARENA AI office">
-      <div className="smm-building-upper"><span>VENTSPILS ARENA / DIGITAL CAMPUS</span><b>BUILDING CONTINUES ABOVE</b></div>
-
-      <div className="smm-floor smm-floor-glass">
-        <div className="smm-glass-reflection" />
-        <span className="smm-floor-number">03</span><span className="smm-floor-caption">STRATEGY LEVEL</span>
-      </div>
-
+    <div className="smm-building" aria-label={text("Three-floor VENTSPILS ARENA AI office","Трёхэтажный AI-офис VENTSPILS ARENA")}>
+      <div className="smm-building-upper"><span>VENTSPILS ARENA / DIGITAL CAMPUS</span><b>{text("BUILDING CONTINUES ABOVE","ЗДАНИЕ ПРОДОЛЖАЕТСЯ ВВЕРХ")}</b></div>
+      <div className="smm-floor smm-floor-glass"><div className="smm-glass-reflection" /><span className="smm-floor-number">03</span><span className="smm-floor-caption">{text("STRATEGY LEVEL","СТРАТЕГИЧЕСКИЙ ОТДЕЛ")}</span></div>
       <div className="smm-floor smm-floor-main">
-        <div className="smm-floor-header"><span>02 / PUBLISHING DEPARTMENT</span><span>05 AI EMPLOYEES · ACTIVE FLOOR</span></div>
+        <div className="smm-floor-header"><span>02 / {text("PUBLISHING DEPARTMENT","ОТДЕЛ ПУБЛИКАЦИЙ")}</span><span>{text("05 AI EMPLOYEES · ACTIVE FLOOR","5 AI-СОТРУДНИКОВ · АКТИВНЫЙ ЭТАЖ")}</span></div>
         <div className="smm-office-interior">
           <div className="smm-office-window"><span>VENTSPILS</span><b>ARENA</b><i /></div>
-          <div className="smm-boss-door" aria-label="Boss office door"><span>DIRECTOR</span><i /></div>
-          <div className="smm-boss-route" aria-hidden="true">
-            <Agent className="smm-boss-agent" label="Office director on his two-minute routine" />
-            <span className="smm-boss-shout">ВСЕ РАБОТАЕМ!</span>
-            <span className="smm-boss-toilet">WC</span>
-          </div>
-
-          <div className="smm-office-room smm-room-left">
-            <div className="smm-wall-shelf"><i /><i /><i /></div>
-            <div className="smm-desk"><div className="smm-monitor"><i /></div><div className="smm-keyboard" /></div>
-            <Agent className="smm-agent-main" label="Publishing agent working at the main desk" />
-            <span className="smm-agent-tag">PUBLISHING</span>
-          </div>
-
-          <div className="smm-office-room smm-room-centre">
-            <div className="smm-plant"><i /><i /><i /></div>
-            <div className="smm-agent smm-agent-walker"><div className="smm-agent-head"><i /></div><div className="smm-agent-body"><i /></div><div className="smm-agent-legs"><i /><i /></div></div>
-            <div className="smm-agent smm-agent-coffee"><div className="smm-agent-head"><i /></div><div className="smm-agent-body"><i /></div><div className="smm-agent-legs"><i /><i /></div><span className="smm-cup" /></div>
-            <span className="smm-agent-tag">CONTENT TEAM</span>
-          </div>
-
-          <div className="smm-office-room smm-room-right">
-            <div className="smm-desk"><div className="smm-monitor"><i /></div><div className="smm-keyboard" /></div>
-            <Agent className="smm-agent-analyst" label="Analytics agent reviewing performance" />
-            <div className="smm-sofa"><i /></div>
-            <Agent className="smm-agent-break" label="Scheduler agent taking a short break" />
-            <span className="smm-agent-tag">MEDIA / ANALYTICS</span>
-          </div>
+          <div className="smm-boss-door" aria-label={text("Director office door","Дверь кабинета директора")}><span>{text("DIRECTOR","ДИРЕКТОР")}</span><i /></div>
+          <div className="smm-boss-route" aria-hidden="true"><Agent className="smm-boss-agent" label="Office director on his two-minute routine" /><span className="smm-boss-shout">{text("EVERYONE, WORK!","ВСЕ РАБОТАЕМ!")}</span><span className="smm-boss-toilet">WC</span></div>
+          <div className="smm-office-room smm-room-left"><div className="smm-wall-shelf"><i /><i /><i /></div><div className="smm-desk"><div className="smm-monitor"><i /></div><div className="smm-keyboard" /></div><Agent className="smm-agent-main" label="Publishing agent working at the main desk" /><span className="smm-agent-tag">{text("PUBLISHING","ПУБЛИКАЦИИ")}</span></div>
+          <div className="smm-office-room smm-room-centre"><div className="smm-plant"><i /><i /><i /></div><div className="smm-agent smm-agent-walker"><div className="smm-agent-head"><i /></div><div className="smm-agent-body"><i /></div><div className="smm-agent-legs"><i /><i /></div></div><div className="smm-agent smm-agent-coffee"><div className="smm-agent-head"><i /></div><div className="smm-agent-body"><i /></div><div className="smm-agent-legs"><i /><i /></div><span className="smm-cup" /></div><span className="smm-agent-tag">{text("CONTENT TEAM","КОНТЕНТ-ОТДЕЛ")}</span></div>
+          <div className="smm-office-room smm-room-right"><div className="smm-desk"><div className="smm-monitor"><i /></div><div className="smm-keyboard" /></div><Agent className="smm-agent-analyst" label="Analytics agent reviewing performance" /><div className="smm-sofa"><i /></div><Agent className="smm-agent-break" label="Scheduler agent taking a short break" /><span className="smm-agent-tag">{text("MEDIA / ANALYTICS","МЕДИА / АНАЛИТИКА")}</span></div>
         </div>
-        <div className="smm-floor-footer"><span>CONTENT</span><span>MEDIA</span><span>SCHEDULING</span><span>QUALITY CONTROL</span></div>
+        <div className="smm-floor-footer"><span>{text("CONTENT","КОНТЕНТ")}</span><span>{text("MEDIA","МЕДИА")}</span><span>{text("SCHEDULING","ПЛАНИРОВАНИЕ")}</span><span>{text("QUALITY CONTROL","КОНТРОЛЬ КАЧЕСТВА")}</span></div>
       </div>
-
-      <div className="smm-floor smm-floor-glass smm-floor-bottom">
-        <div className="smm-glass-reflection" />
-        <span className="smm-floor-number">01</span><span className="smm-floor-caption">COMMUNITY & SUPPORT</span>
-      </div>
+      <div className="smm-floor smm-floor-glass smm-floor-bottom"><div className="smm-glass-reflection" /><span className="smm-floor-number">01</span><span className="smm-floor-caption">{text("COMMUNITY & SUPPORT","СООБЩЕСТВО И ПОДДЕРЖКА")}</span></div>
       <div className="smm-building-base"><span>VENTSPILS ARENA / DIGITAL CAMPUS</span><span>LATVIA · 2026</span></div>
     </div>
 
-
     <div className="smm-workspace">
       <div className="smm-workspace-title">
-        <div><span className="smm-eyebrow">WORKSPACE / 02.1</span><h3>{ru ? "ЦЕНТР УПРАВЛЕНИЯ КОНТЕНТОМ" : "CONTENT CONTROL ROOM"}</h3><p>{ru ? "ИДЕИ · ПРОМПТЫ · УЛУЧШЕНИЯ · ПЛАН ПУБЛИКАЦИЙ" : "IDEAS · PROMPTS · IMPROVEMENTS · PUBLISHING PLAN"}</p></div>
-        <span className="smm-workspace-status"><i /> EDITORIAL BOARD</span>
+        <div><span className="smm-eyebrow">WORKSPACE / 02.1</span><h3>{text("CONTENT CONTROL ROOM","ЦЕНТР УПРАВЛЕНИЯ КОНТЕНТОМ")}</h3><p>{text("IDEAS · PROMPTS · IMPROVEMENTS · PUBLISHING PLAN","ИДЕИ · ПРОМПТЫ · УЛУЧШЕНИЯ · ПЛАН ПУБЛИКАЦИЙ")}</p><small className="smm-daily-updated">{text("LAST AI UPDATE:","ПОСЛЕДНЕЕ AI-ОБНОВЛЕНИЕ:")} {dateLabel}</small></div>
+        <div className="smm-workspace-actions"><span className="smm-workspace-status"><i /> {dailyContent?text("AI BOARD LIVE","AI-ПЛАН АКТУАЛЕН"):text("STARTER BOARD","БАЗОВЫЙ ПЛАН")}</span><button type="button" onClick={onRefresh} disabled={loading}>{loading?text("UPDATING…","ОБНОВЛЕНИЕ…"):text("UPDATE NOW ↻","ОБНОВИТЬ ↻")}</button></div>
       </div>
-
+      {error&&<p className="smm-daily-error">{error}</p>}
       <div className="smm-workspace-grid">
-        <article className="smm-work-card smm-ideas-card">
-          <div className="smm-work-card-head"><span>01 / IDEA LAB</span><b>IDEAS</b></div>
-          <h4>{ru ? "ЧТО СОЗДАЁМ ДАЛЬШЕ?" : "WHAT SHOULD WE CREATE?"}</h4>
-          <ul>
-            <li><b>{ru ? "АНОНС ТУРНИРА" : "TOURNAMENT DROP"}</b><span>{ru ? "Анонсируй следующий турнир коротким кинематографичным тизером и укажи дату регистрации." : "Announce the next tournament with a short cinematic teaser and registration date."}</span></li>
-            <li><b>{ru ? "ИГРОК НЕДЕЛИ" : "PLAYER SPOTLIGHT"}</b><span>{ru ? "Знакомь аудиторию с участниками, командами и яркими моментами сообщества." : "Introduce participants, teams and standout moments from the community."}</span></li>
-            <li><b>{ru ? "ЗА КУЛИСАМИ ARENA" : "BEHIND THE ARENA"}</b><span>{ru ? "Показывай подготовку, оборудование, площадку и людей, которые создают события." : "Show preparation, equipment, venue setup and the people behind each event."}</span></li>
-            <li><b>{ru ? "ЕЖЕНЕДЕЛЬНЫЙ ДАЙДЖЕСТ" : "WEEKLY ARENA UPDATE"}</b><span>{ru ? "Краткая сводка: регистрации, ближайшие события и важные новости." : "One compact recap: registrations, upcoming events and important news."}</span></li>
-          </ul>
-        </article>
-
-        <article className="smm-work-card smm-prompts-card">
-          <div className="smm-work-card-head"><span>02 / PROMPT LIBRARY</span><b>AI INPUTS</b></div>
-          <h4>{ru ? "ГОТОВЫЕ ПРОМПТЫ" : "READY-TO-USE PROMPTS"}</h4>
-          <div className="smm-prompt-item">
-            <b>01 — SOCIAL POST</b>
-            <p>Create a premium, concise Latvian social media post for VENTSPILS ARENA. Focus on the tournament platform, make the key information clear, add a strong opening line and one direct call to action. No hashtags, no emojis, no exaggerated claims.</p>
-            <button type="button" onClick={() => navigator.clipboard?.writeText("Create a premium, concise Latvian social media post for VENTSPILS ARENA. Focus on the tournament platform, make the key information clear, add a strong opening line and one direct call to action. No hashtags, no emojis, no exaggerated claims.")}>{ru ? "КОПИРОВАТЬ ПРОМПТ ↗" : "COPY PROMPT ↗"}</button>
-          </div>
-          <div className="smm-prompt-item">
-            <b>02 — VIDEO CONCEPT</b>
-            <p>Develop a 10–15 second premium motion-design concept for VENTSPILS ARENA. The platform supports multiple games and tournament formats. Use a minimal, cinematic visual direction and finish with a clear registration call to action.</p>
-            <button type="button" onClick={() => navigator.clipboard?.writeText("Develop a 10–15 second premium motion-design concept for VENTSPILS ARENA. The platform supports multiple games and tournament formats. Use a minimal, cinematic visual direction and finish with a clear registration call to action.")}>COPY PROMPT ↗</button>
-          </div>
-          <div className="smm-prompt-item">
-            <b>03 — CONTENT AUDIT</b>
-            <p>Review this VENTSPILS ARENA post. Identify what is unclear, weak or missing. Improve the hook, structure, visual direction and call to action. Keep the brand voice direct, modern and professional.</p>
-            <button type="button" onClick={() => navigator.clipboard?.writeText("Review this VENTSPILS ARENA post. Identify what is unclear, weak or missing. Improve the hook, structure, visual direction and call to action. Keep the brand voice direct, modern and professional.")}>COPY PROMPT ↗</button>
-          </div>
-        </article>
-
-        <article className="smm-work-card smm-improve-card">
-          <div className="smm-work-card-head"><span>03 / QUALITY CONTROL</span><b>IMPROVEMENTS</b></div>
-          <h4>{ru ? "ЧТО НУЖНО УЛУЧШИТЬ?" : "WHAT NEEDS TO BE BETTER?"}</h4>
-          <ul>
-            <li><b>{ru ? "СИЛЬНОЕ НАЧАЛО" : "STRONGER OPENING"}</b><span>{ru ? "Первые 2 секунды каждого Reels должны раскрывать событие или вызывать интерес." : "First 2 seconds of every Reel must communicate the event or create curiosity."}</span></li>
-            <li><b>{ru ? "ОДНО ГЛАВНОЕ СООБЩЕНИЕ" : "ONE CLEAR MESSAGE"}</b><span>{ru ? "Не смешивай регистрацию, правила и анонсы в одной перегруженной публикации." : "Avoid mixing registration, rules and announcements in one overloaded post."}</span></li>
-            <li><b>{ru ? "ЕДИНЫЙ ВИЗУАЛЬНЫЙ СТИЛЬ" : "CONSISTENT VISUALS"}</b><span>{ru ? "Сохраняй единую типографику, отступы и фирменное сочетание графитового и красного." : "Keep typography, spacing and the dark graphite / red identity consistent."}</span></li>
-            <li><b>{ru ? "ПОНЯТНЫЙ ПРИЗЫВ К ДЕЙСТВИЮ" : "REAL CALL TO ACTION"}</b><span>{ru ? "Предлагай одно действие: зарегистрироваться, посмотреть расписание или перейти на платформу." : "Use one next step: register, view the schedule or visit the platform."}</span></li>
-            <li><b>{ru ? "ПРОВЕРКА ПЕРЕД ПУБЛИКАЦИЕЙ" : "CHECK BEFORE POSTING"}</b><span>{ru ? "Проверь даты, цены, формат игры, ссылку на регистрацию и латышскую орфографию." : "Verify dates, prices, game format, registration link and Latvian spelling."}</span></li>
-          </ul>
-        </article>
-
-        <article className="smm-work-card smm-publish-plan-card">
-          <div className="smm-work-card-head"><span>04 / RELEASE DESK</span><b>{ru ? "ПЛАН ПУБЛИКАЦИЙ" : "PUBLISHING PLAN"}</b></div>
-          <h4>{ru ? "ПЕРЕД ВЫХОДОМ КОНТЕНТА" : "BEFORE CONTENT GOES LIVE"}</h4>
-          <div className="smm-release-steps">
-            <div><i>01</i><span><b>{ru ? "ИДЕЯ ВЫБРАНА" : "IDEA SELECTED"}</b><small>{ru ? "Определи цель и аудиторию" : "Choose the objective and audience"}</small></span><em>PLANNING</em></div>
-            <div><i>02</i><span><b>{ru ? "КОНТЕНТ ПОДГОТОВЛЕН" : "CONTENT PREPARED"}</b><small>{ru ? "Текст, визуал и видео готовы" : "Text, visual and video are ready"}</small></span><em>IN PROGRESS</em></div>
-            <div><i>03</i><span><b>{ru ? "ПРОВЕРКА КАЧЕСТВА" : "QUALITY CHECK"}</b><small>{ru ? "Проверь факты, язык и ссылки" : "Check facts, language and links"}</small></span><em>REQUIRED</em></div>
-            <div><i>04</i><span><b>{ru ? "ГОТОВО К ПУБЛИКАЦИИ" : "READY TO PUBLISH"}</b><small>{ru ? "Финальное подтверждение перед выпуском" : "Final approval before release"}</small></span><em>WAITING</em></div>
-          </div>
-          <p className="smm-work-card-foot">{ru ? "Это планировщик. Прямая публикация в Instagram пока не подключена." : "Planning board only — direct Instagram publishing is not connected yet."}</p>
-        </article>
+        <article className="smm-work-card smm-ideas-card"><div className="smm-work-card-head"><span>01 / IDEA LAB</span><b>{text("IDEAS","ИДЕИ")}</b></div><h4>{text("WHAT SHOULD WE CREATE?","ЧТО СОЗДАЁМ ДАЛЬШЕ?")}</h4><ul>{board.ideas.map((item,i)=><li key={i}><b>{item.title}</b><span>{item.description}</span></li>)}</ul></article>
+        <article className="smm-work-card smm-prompts-card"><div className="smm-work-card-head"><span>02 / PROMPT LIBRARY</span><b>AI INPUTS</b></div><h4>{text("READY-TO-USE PROMPTS","ГОТОВЫЕ ПРОМПТЫ")}</h4>{board.prompts.map((item,i)=><div className="smm-prompt-item" key={i}><b>{String(i+1).padStart(2,"0")} — {item.title}</b><p>{item.prompt}</p><button type="button" onClick={()=>copyPrompt(item.prompt)}>{text("COPY PROMPT ↗","КОПИРОВАТЬ ПРОМПТ ↗")}</button></div>)}</article>
+        <article className="smm-work-card smm-improve-card"><div className="smm-work-card-head"><span>03 / QUALITY CONTROL</span><b>{text("IMPROVEMENTS","УЛУЧШЕНИЯ")}</b></div><h4>{text("WHAT NEEDS TO BE BETTER?","ЧТО НУЖНО УЛУЧШИТЬ?")}</h4><ul>{board.improvements.map((item,i)=><li key={i}><b>{item.title}</b><span>{item.description}</span></li>)}</ul></article>
+        <article className="smm-work-card smm-publish-plan-card"><div className="smm-work-card-head"><span>04 / RELEASE DESK</span><b>{text("PUBLISHING PLAN","ПЛАН ПУБЛИКАЦИЙ")}</b></div><h4>{text("BEFORE CONTENT GOES LIVE","ПЕРЕД ВЫХОДОМ КОНТЕНТА")}</h4><div className="smm-release-steps">{board.plan.map((item,i)=><div key={i}><i>{String(i+1).padStart(2,"0")}</i><span><b>{item.title}</b><small>{item.description}</small></span><em>{item.status}</em></div>)}</div><p className="smm-work-card-foot">{text("Planning and AI recommendations only. Instagram publishing is not connected yet.","Это планирование и AI-рекомендации. Прямая публикация в Instagram пока не подключена.")}</p></article>
       </div>
     </div>
 
-    <div className="smm-agent-console">
-      <div className="smm-agent-console-head"><div><span className="smm-eyebrow">AI WORKFORCE</span><h3>{ru ? "АКТИВНОСТЬ ОФИСА" : "OFFICE ACTIVITY"}</h3></div><span className="smm-office-live"><i /> ANIMATED PREVIEW</span></div>
-      <div className="smm-agent-list">
-        {employees.map(([name, letter, area, status]) => <article key={name}>
-          <span className="smm-agent-avatar">{letter}</span>
-          <div><b>{name}</b><small>{area}</small></div>
-          <em>{status}</em>
-        </article>)}
-      </div>
-      <p className="smm-office-note">Animated office concept. Character movement is currently a visual simulation; live task states and publishing controls will be connected as the workflow modules are implemented.</p>
-    </div>
+    <div className="smm-agent-console"><div className="smm-agent-console-head"><div><span className="smm-eyebrow">AI WORKFORCE</span><h3>{text("OFFICE ACTIVITY","АКТИВНОСТЬ ОФИСА")}</h3></div><span className="smm-office-live"><i /> {text("ANIMATED PREVIEW","АНИМИРОВАННЫЙ ПРЕДПРОСМОТР")}</span></div><div className="smm-agent-list">
+      {[
+        [text("Publishing Agent","Агент публикаций"),"P",text("PUBLISHING DESK","ОТДЕЛ ПУБЛИКАЦИЙ"),text("AT WORK","РАБОТАЕТ")],
+        [text("Content Agent","Контент-агент"),"C",text("CONTENT TEAM","КОНТЕНТ-ОТДЕЛ"),text("ON THE MOVE","В ДВИЖЕНИИ")],
+        [text("Media Agent","Медиа-агент"),"M",text("MEDIA STUDIO","МЕДИАСТУДИЯ"),text("EDITING","МОНТАЖ")],
+        [text("Scheduler Agent","Агент планирования"),"S",text("SCHEDULING","ПЛАНИРОВАНИЕ"),text("PLANNING","ПЛАНИРУЕТ")],
+        [text("Analytics Agent","Агент аналитики"),"A",text("QUALITY CONTROL","КОНТРОЛЬ КАЧЕСТВА"),text("REVIEWING","ПРОВЕРЯЕТ")]
+      ].map(([name,letter,area,status])=><article key={letter}><span className="smm-agent-avatar">{letter}</span><div><b>{name}</b><small>{area}</small></div><em>{status}</em></article>)}
+    </div><p className="smm-office-note">{text("The office animation is a visual simulation. The editorial board is generated daily by AI; live employee task states and direct Instagram publishing are not connected.","Анимация офиса — визуальная симуляция. Контент-план генерируется AI ежедневно; реальные статусы задач сотрудников и прямая публикация в Instagram пока не подключены.")}</p></div>
   </section>;
 }
