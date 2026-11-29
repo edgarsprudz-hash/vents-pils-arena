@@ -526,3 +526,19 @@ main{width:100%;max-width:100%;min-width:0}
 .public-bracket-section .public-bracket-team{border-color:#493034;background:#100e10;color:#f4eeee}
 .public-bracket-section .public-bracket-winner{background:#2a171a;border-color:#a52b35;color:#fff}
 @media(max-width:650px){.public-groups-grid{grid-template-columns:1fr}.bracket-action{flex:1 1 auto}.bracket-modal-panel{max-height:94vh!important;overflow-y:auto!important}}
+
+/* News article navigation and detail page */
+.arena-content-card{display:block;color:inherit;text-decoration:none}
+.arena-news-read{position:relative;z-index:1;display:inline-flex;align-items:center;gap:18px;margin-top:8px;padding:11px 13px;background:#ef3038;color:#fff;font-size:8px;font-weight:800;letter-spacing:1px}
+.arena-news-read b{font-size:12px}
+.arena-news-detail-top{display:flex;justify-content:space-between;align-items:center;gap:18px;padding-top:12px;font-size:9px;letter-spacing:1.5px;color:#aeb0b7}
+.arena-news-detail-top a,.arena-news-article-footer a{color:#ef6269;text-decoration:none;font-weight:800}
+.arena-news-detail-state{margin:70px auto;max-width:760px;padding:38px;border:1px solid #44464f;background:#171a21;color:#eee}
+.arena-news-detail-state h1{font:900 clamp(38px,7vw,72px)/.95 'Barlow Condensed',Impact;margin:0 0 14px}
+.arena-news-detail-state p{color:#aeb0b7;font-size:13px;line-height:1.8}
+.arena-news-article{max-width:900px;margin:58px auto 0;padding:clamp(24px,5vw,58px);border:1px solid #3b3e47;background:linear-gradient(145deg,#20242d,#11141a 75%);box-shadow:0 25px 70px #0006}
+.arena-news-article h1{font:900 clamp(42px,7vw,82px)/.94 'Barlow Condensed',Impact;letter-spacing:-.5px;margin:32px 0 18px;color:#fff}
+.arena-news-excerpt{max-width:700px;color:#c5c7cd;font-size:15px;line-height:1.8;border-left:3px solid #ef3038;padding-left:18px;margin:0 0 32px}
+.arena-news-body{white-space:pre-wrap;overflow-wrap:anywhere;color:#d4d5da;font-size:14px;line-height:2}
+.arena-news-article-footer{display:flex;justify-content:space-between;gap:18px;margin-top:48px;padding-top:22px;border-top:1px solid #ffffff20;font-size:9px;letter-spacing:1.5px;color:#92959d}
+@media(max-width:760px){.arena-content-grid{grid-template-columns:1fr}.arena-news-detail-top{align-items:flex-start;flex-direction:column}.arena-news-article{margin-top:32px}.arena-news-body{font-size:13px;line-height:1.85}}
