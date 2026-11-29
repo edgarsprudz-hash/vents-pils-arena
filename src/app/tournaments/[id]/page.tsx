@@ -27,6 +27,8 @@ export default function TournamentDetailsPage(){
   const [profileSteamId,setProfileSteamId]=useState("");
   const [fcName,setFcName]=useState(""); const [fcSurname,setFcSurname]=useState(""); const [fcPhone,setFcPhone]=useState(""); const [fcEmail,setFcEmail]=useState(""); const [fcClub,setFcClub]=useState("");
   const [bracket,setBracket]=useState<PublicMatch[]>([]);
+  const [clock,setClock]=useState(Date.now());
+  useEffect(()=>{const timer=setInterval(()=>setClock(Date.now()),1000);return()=>clearInterval(timer);},[]);
 
   async function loadTeams(id:string){
     if(!supabase)return;
@@ -140,7 +142,9 @@ export default function TournamentDetailsPage(){
   }
   if(loading)return <main className="tournament-detail"><div className="tournament-detail-shell"><p className="detail-loading">LOADING TOURNAMENT...</p></div></main>;
   if(!item)return <main className="tournament-detail"><div className="tournament-detail-shell"><Link className="detail-back" href="/tournaments">← ALL TOURNAMENTS</Link><h1>NOT FOUND<span>.</span></h1><p className="detail-message">{message}</p></div></main>;
-  const currentStatus=getTournamentStatus(item); const open=currentStatus==="REGISTRATION";
+  const currentStatus=getTournamentStatus(item,clock); const open=currentStatus==="REGISTRATION";
+  const remaining=item.event_date?Math.max(0,new Date(item.event_date).getTime()-clock):null;
+  const countdown=remaining===null?"START TIME TO BE ANNOUNCED":`${Math.floor(remaining/86400000)}D ${String(Math.floor(remaining/3600000)%24).padStart(2,"0")}H ${String(Math.floor(remaining/60000)%60).padStart(2,"0")}M ${String(Math.floor(remaining/1000)%60).padStart(2,"0")}S`;
   const isCS2=item.game==="CS2"; const isFC=item.game==="EA SPORTS FC"; const isClash=item.game==="Clash Royale";
   const maxPlayers = isCS2 ? Math.min(5, Math.max(1, Number.parseInt(item.format, 10) || 5)) : 1;
   const date=item.event_date?new Date(item.event_date).toLocaleString("en-GB",{dateStyle:"long",timeStyle:"short"}):"TO BE ANNOUNCED";
@@ -151,6 +155,7 @@ export default function TournamentDetailsPage(){
       <div><small>DATE & TIME</small><strong>{date}</strong></div><div><small>LOCATION</small><strong>{item.location||"TO BE ANNOUNCED"}</strong></div><div><small>FORMAT</small><strong>{item.format||"TO BE ANNOUNCED"}</strong></div><div><small>GAME</small><strong>{item.game}</strong></div>{item.game==="EA SPORTS FC"&&<><div><small>VERSION</small><strong>{item.game_version||"EA SPORTS FC 26"}</strong></div><div><small>ONLINE REGISTRATION</small><strong>€{item.entry_fee_online??5}</strong></div><div><small>ON-SITE ENTRY</small><strong>€{item.entry_fee_onsite??10}</strong></div><div><small>CLUB RULE</small><strong>{item.club_selection==="MIRRORED"?"Same club for both players":item.club_selection==="FIXED"?"Organizer assigns clubs":"Free club choice"}</strong></div></>}
     </div></div><aside className="detail-register"><small>YOUR NEXT CHALLENGE</small><h2>{registered?"YOU'RE IN":open?"JOIN THE ARENA":currentStatus==="UPCOMING"?"TOURNAMENT UPCOMING":"REGISTRATION CLOSED"}<span>.</span></h2>
       <p>{registered?"Your team registration is awaiting administrator approval.":open?"Register your team and submit your player roster.":currentStatus==="UPCOMING"?"Registration is closed. The tournament has not started yet.":"Registration is not currently available for this event."}</p>
+      {currentStatus==="UPCOMING"&&<div className="detail-success" aria-live="off"><span>TOURNAMENT STARTS IN</span><strong>{countdown}</strong></div>}
       {open&&(registered?<button className="detail-action detail-cancel" disabled={busy||!dbReady} onClick={cancel}>{busy?"PLEASE WAIT...":"CANCEL REGISTRATION"}</button>:signedIn?<button className="detail-action" disabled={busy||!dbReady} onClick={()=>setShowForm(true)}>REGISTER YOUR TEAM ↗</button>:<Link className="detail-action" href="/login">SIGN IN TO REGISTER ↗</Link>)}
       {registered&&<div className="detail-success">◷ AWAITING APPROVAL</div>}{message&&<p className="detail-message" role="status">{message}</p>}
       {!dbReady&&<span className="detail-note">DATABASE SETUP REQUIRED</span>}
