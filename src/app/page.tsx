@@ -12,6 +12,8 @@ export default function Home(){
   const {language}=useLanguage(); const t=translations[language];
   const [events,setEvents]=useState<Tournament[]>([]);
   const [loading,setLoading]=useState(true);
+  const [now,setNow]=useState(Date.now());
+  useEffect(()=>{const timer=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(timer);},[]);
   useEffect(()=>{
     let active=true;
     async function load(){
@@ -32,7 +34,7 @@ export default function Home(){
           <div className="upcoming-number">{String(index+1).padStart(2,"0")}</div>
           <div className="upcoming-date"><strong>{event.event_date?new Date(event.event_date).toLocaleDateString(language==="ru"?"ru-RU":language==="lv"?"lv-LV":"en-GB",{day:"2-digit"}):"TBA"}</strong><span>{event.event_date?new Date(event.event_date).toLocaleDateString(language==="ru"?"ru-RU":language==="lv"?"lv-LV":"en-GB",{month:"short",year:"numeric"}).toUpperCase():"DATE TBA"}</span></div>
           <div className="upcoming-name"><h3>{event.title}</h3><p>{event.game} <b>·</b> {event.location||"LOCATION TBA"} <b>·</b> {event.format||"FORMAT TBA"}</p></div>
-          <span className={"upcoming-status "+(getTournamentStatus(event)==="LIVE"?"is-live":"")}>{getTournamentStatus(event)==="LIVE"?"LIVE":getTournamentStatus(event)==="UPCOMING"?(language==="ru"?"СКОРО":language==="lv"?"DRĪZ":"UPCOMING"):language==="ru"?"РЕГИСТРАЦИЯ ОТКРЫТА":language==="lv"?"REĢISTRĀCIJA ATVĒRTA":"REGISTRATION OPEN"}</span><span className="upcoming-arrow">↗</span>
+          <span className={"upcoming-status "+(getTournamentStatus(event,now)==="LIVE"?"is-live":"")}>{getTournamentStatus(event)==="LIVE"?"LIVE":getTournamentStatus(event,now)==="UPCOMING"?(language==="ru"?"СКОРО":language==="lv"?"DRĪZ":"UPCOMING"):language==="ru"?"РЕГИСТРАЦИЯ ОТКРЫТА":language==="lv"?"REĢISTRĀCIJA ATVĒRTA":"REGISTRATION OPEN"}</span><span className="upcoming-arrow">↗</span>
         </Link>)}</div>}
     </section>
     <section className="community-section">
