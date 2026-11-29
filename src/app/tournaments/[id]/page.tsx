@@ -4,8 +4,9 @@ import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { supabase } from "../../../lib/supabase";
+import { getTournamentStatus } from "../../../lib/tournament-status";
 
-type Tournament = { id:string; title:string; game:string; description:string; event_date:string|null; location:string; status:string; format:string; platform?:string|null; game_version?:string|null; entry_fee_online?:number|null; entry_fee_onsite?:number|null; club_selection?:string|null };
+type Tournament = { id:string; title:string; game:string; description:string; event_date:string|null; registration_end?:string|null; location:string; status:string; format:string; platform?:string|null; game_version?:string|null; entry_fee_online?:number|null; entry_fee_onsite?:number|null; club_selection?:string|null };
 type Player = { nickname:string; steam:string; steamId64?:string; clashRoyaleTag?:string };
 type SavedTeam = { id:string; name:string };
 type DirectoryPlayer = { id:string; nickname:string; display_name:string|null; steam_id?:string|null };
@@ -26,6 +27,8 @@ export default function TournamentDetailsPage(){
   const [profileSteamId,setProfileSteamId]=useState("");
   const [fcName,setFcName]=useState(""); const [fcSurname,setFcSurname]=useState(""); const [fcPhone,setFcPhone]=useState(""); const [fcEmail,setFcEmail]=useState(""); const [fcClub,setFcClub]=useState("");
   const [bracket,setBracket]=useState<PublicMatch[]>([]);
+  const [clock,setClock]=useState(Date.now());
+  useEffect(()=>{const timer=setInterval(()=>setClock(Date.now()),1000);return()=>clearInterval(timer);},[]);
 
   async function loadTeams(id:string){
     if(!supabase)return;
@@ -36,7 +39,7 @@ export default function TournamentDetailsPage(){
   useEffect(()=>{ let active=true; async function load(){
     if(!supabase){setMessage("Registration service is not configured.");setLoading(false);return;}
     const [{data,error},{data:{session}}]=await Promise.all([
-      supabase.from("tournaments").select("id,title,game,description,event_date,location,status,format,platform,game_version,entry_fee_online,entry_fee_onsite,club_selection").eq("id",params.id).maybeSingle(),
+      supabase.from("tournaments").select("id,title,game,description,event_date,registration_end,location,status,format,platform,game_version,entry_fee_online,entry_fee_onsite,club_selection").eq("id",params.id).maybeSingle(),
       supabase.auth.getSession()
     ]);
     if(!active)return;
@@ -139,17 +142,20 @@ export default function TournamentDetailsPage(){
   }
   if(loading)return <main className="tournament-detail"><div className="tournament-detail-shell"><p className="detail-loading">LOADING TOURNAMENT...</p></div></main>;
   if(!item)return <main className="tournament-detail"><div className="tournament-detail-shell"><Link className="detail-back" href="/tournaments">← ALL TOURNAMENTS</Link><h1>NOT FOUND<span>.</span></h1><p className="detail-message">{message}</p></div></main>;
-  const open=item.status==="REGISTRATION";
+  const currentStatus=getTournamentStatus(item,clock); const open=currentStatus==="REGISTRATION";
+  const remaining=item.event_date?Math.max(0,new Date(item.event_date).getTime()-clock):null;
+  const countdown=remaining===null?"START TIME TO BE ANNOUNCED":`${Math.floor(remaining/86400000)}D ${String(Math.floor(remaining/3600000)%24).padStart(2,"0")}H ${String(Math.floor(remaining/60000)%60).padStart(2,"0")}M ${String(Math.floor(remaining/1000)%60).padStart(2,"0")}S`;
   const isCS2=item.game==="CS2"; const isFC=item.game==="EA SPORTS FC"; const isClash=item.game==="Clash Royale";
   const maxPlayers = isCS2 ? Math.min(5, Math.max(1, Number.parseInt(item.format, 10) || 5)) : 1;
   const date=item.event_date?new Date(item.event_date).toLocaleString("en-GB",{dateStyle:"long",timeStyle:"short"}):"TO BE ANNOUNCED";
   return <main className="tournament-detail"><div className="tournament-detail-shell">
     <div className="detail-topline"><Link className="detail-back" href="/tournaments">← ALL TOURNAMENTS</Link><span>VENTSPILS ARENA <b>/</b> TOURNAMENTS</span></div>
-    <section className="detail-hero"><div className="detail-copy"><div className="detail-kicker"><i/> {item.game} <b>•</b> {item.status.replace("_"," ")}</div><h1>{item.title}<span>.</span></h1><p>{item.description||"Official tournament hosted by VENTSPILS ARENA. Compete for the title."}</p></div><div className="detail-stamp"><strong>VA</strong><small>OFFICIAL EVENT</small></div></section>
+    <section className="detail-hero"><div className="detail-copy"><div className="detail-kicker"><i/> {item.game} <b>•</b> {currentStatus.replace("_"," ")}</div><h1>{item.title}<span>.</span></h1><p>{item.description||"Official tournament hosted by VENTSPILS ARENA. Compete for the title."}</p></div><div className="detail-stamp"><strong>VA</strong><small>OFFICIAL EVENT</small></div></section>
     <section className="detail-content"><div className="detail-info"><div className="detail-section-label">EVENT INFORMATION <i/></div><div className="detail-facts">
       <div><small>DATE & TIME</small><strong>{date}</strong></div><div><small>LOCATION</small><strong>{item.location||"TO BE ANNOUNCED"}</strong></div><div><small>FORMAT</small><strong>{item.format||"TO BE ANNOUNCED"}</strong></div><div><small>GAME</small><strong>{item.game}</strong></div>{item.game==="EA SPORTS FC"&&<><div><small>VERSION</small><strong>{item.game_version||"EA SPORTS FC 26"}</strong></div><div><small>ONLINE REGISTRATION</small><strong>€{item.entry_fee_online??5}</strong></div><div><small>ON-SITE ENTRY</small><strong>€{item.entry_fee_onsite??10}</strong></div><div><small>CLUB RULE</small><strong>{item.club_selection==="MIRRORED"?"Same club for both players":item.club_selection==="FIXED"?"Organizer assigns clubs":"Free club choice"}</strong></div></>}
-    </div></div><aside className="detail-register"><small>YOUR NEXT CHALLENGE</small><h2>{registered?"YOU'RE IN":open?"JOIN THE ARENA":"REGISTRATION CLOSED"}<span>.</span></h2>
-      <p>{registered?"Your team registration is awaiting administrator approval.":open?"Register your team and submit your player roster.":"Registration is not currently available for this event."}</p>
+    </div></div><aside className="detail-register"><small>YOUR NEXT CHALLENGE</small><h2>{registered?"YOU'RE IN":open?"JOIN THE ARENA":currentStatus==="UPCOMING"?"TOURNAMENT UPCOMING":"REGISTRATION CLOSED"}<span>.</span></h2>
+      <p>{registered?"Your team registration is awaiting administrator approval.":open?"Register your team and submit your player roster.":currentStatus==="UPCOMING"?"Registration is closed. The tournament has not started yet.":"Registration is not currently available for this event."}</p>
+      {currentStatus==="UPCOMING"&&<div className="detail-success" aria-live="off"><span>TOURNAMENT STARTS IN</span><strong>{countdown}</strong></div>}
       {open&&(registered?<button className="detail-action detail-cancel" disabled={busy||!dbReady} onClick={cancel}>{busy?"PLEASE WAIT...":"CANCEL REGISTRATION"}</button>:signedIn?<button className="detail-action" disabled={busy||!dbReady} onClick={()=>setShowForm(true)}>REGISTER YOUR TEAM ↗</button>:<Link className="detail-action" href="/login">SIGN IN TO REGISTER ↗</Link>)}
       {registered&&<div className="detail-success">◷ AWAITING APPROVAL</div>}{message&&<p className="detail-message" role="status">{message}</p>}
       {!dbReady&&<span className="detail-note">DATABASE SETUP REQUIRED</span>}
