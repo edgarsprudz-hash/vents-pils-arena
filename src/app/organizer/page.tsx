@@ -108,7 +108,17 @@ export default function OrganizerPage() {
     finally { setBusy(null); }
   }
 
-  async function saveRoomLink(match: Match) {\n    if (busy) return;\n    const link = (roomLinks[match.id] ?? match.cybershoke_url ?? "").trim();\n    if (link) { try { const parsed = new URL(link); if (!["http:", "https:"].includes(parsed.protocol)) throw new Error(); } catch { setMessage(t.invalidLink); return; } }\n    setBusy(match.id); setMessage("");\n    try { await api("POST", { action: "SAVE_ROOM_LINK", matchId: match.id, cybershokeUrl: link }); setMessage(t.linkSaved); await load(selected); }\n    catch (e) { setMessage(e instanceof Error ? e.message : t.error); }\n    finally { setBusy(null); }\n  }\n\n  async function signOut() { await supabase?.auth.signOut(); router.replace("/login"); }
+  async function saveRoomLink(match: Match) {
+    if (busy) return;
+    const link = (roomLinks[match.id] ?? match.cybershoke_url ?? "").trim();
+    if (link) { try { const parsed = new URL(link); if (!["http:", "https:"].includes(parsed.protocol)) throw new Error(); } catch { setMessage(t.invalidLink); return; } }
+    setBusy(match.id); setMessage("");
+    try { await api("POST", { action: "SAVE_ROOM_LINK", matchId: match.id, cybershokeUrl: link }); setMessage(t.linkSaved); await load(selected); }
+    catch (e) { setMessage(e instanceof Error ? e.message : t.error); }
+    finally { setBusy(null); }
+  }
+
+  async function signOut() { await supabase?.auth.signOut(); router.replace("/login"); }
 
   if (loading) return <main className="organizer-page"><div className="organizer-loading">{t.loading}</div></main>;
   if (denied) return <main className="organizer-page"><section className="organizer-denied"><img className="organizer-denied-logo" src="/ventspils-arena-logo.svg" alt="VENTSPILS ARENA" /><span>ORGANIZER ACCESS</span><h1>{t.denied}</h1><p>{t.deniedText}</p><a href="/login">{t.login}</a></section></main>;
@@ -142,7 +152,8 @@ export default function OrganizerPage() {
           const label = match.bracket_type === "GROUP" ? `${t.group} ${match.group_number || 1}` : `${t.round} ${match.round_number}`;
           return <article className={`organizer-match-card ${match.status.toLowerCase()}`} key={match.id}>
             <div className="organizer-match-top"><span>{label} · {t.match} #{match.match_number}</span><span className={`organizer-status ${match.status.toLowerCase()}`}>{match.status === "LIVE" ? "● LIVE" : match.status === "COMPLETED" ? t.completed : t.scheduled}</span></div>
-            {match.map_name && <div className="organizer-station">{t.station}: {match.map_name}</div>}\n            <div className="organizer-room-link"><label htmlFor={`room-link-${match.id}`}>{t.roomLink}</label><input id={`room-link-${match.id}`} type="url" placeholder="https://cybershoke.net/..." value={roomLinks[match.id] ?? match.cybershoke_url ?? ""} onChange={e => setRoomLinks(prev => ({ ...prev, [match.id]: e.target.value }))} /><button type="button" disabled={!!busy} onClick={() => saveRoomLink(match)}>{busy === match.id ? t.saving : t.saveLink}</button></div>
+            {match.map_name && <div className="organizer-station">{t.station}: {match.map_name}</div>}
+            <div className="organizer-room-link"><label htmlFor={`room-link-${match.id}`}>{t.roomLink}</label><input id={`room-link-${match.id}`} type="url" placeholder="https://cybershoke.net/..." value={roomLinks[match.id] ?? match.cybershoke_url ?? ""} onChange={e => setRoomLinks(prev => ({ ...prev, [match.id]: e.target.value }))} /><button type="button" disabled={!!busy} onClick={() => saveRoomLink(match)}>{busy === match.id ? t.saving : t.saveLink}</button></div>
             <div className="organizer-versus">
               <div className="organizer-team"><strong>{match.team_a || "TBD"}</strong><input aria-label={`Score ${match.team_a || "team A"}`} inputMode="numeric" pattern="[0-9]*" type="number" min="0" value={value.a} onChange={e => setScores(prev => ({ ...prev, [match.id]: { ...value, a: e.target.value } }))}/></div>
               <div className="organizer-vs">VS</div>
