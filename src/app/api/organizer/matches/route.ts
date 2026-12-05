@@ -63,11 +63,14 @@ export async function POST(request: NextRequest) {
           return NextResponse.json({ error: "Enter a valid http or https room link." }, { status: 400 });
         }
       }
-      const { error } = await access.db.from("tournament_matches")
+      const { data: savedMatch, error } = await access.db.from("tournament_matches")
         .update({ cybershoke_url: rawLink || null, updated_at: new Date().toISOString() })
-        .eq("id", matchId);
+        .eq("id", matchId)
+        .select("id,cybershoke_url")
+        .maybeSingle();
       if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-      return NextResponse.json({ success: true, matchId, cybershoke_url: rawLink || null });
+      if (!savedMatch) return NextResponse.json({ error: "Match not found. The room link was not saved." }, { status: 404 });
+      return NextResponse.json({ success: true, matchId, cybershoke_url: savedMatch.cybershoke_url });
     }
     if (!["SCHEDULED", "LIVE", "COMPLETED"].includes(status)) {
       return NextResponse.json({ error: "Invalid match update." }, { status: 400 });
