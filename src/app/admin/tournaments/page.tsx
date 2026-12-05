@@ -149,6 +149,41 @@ export default function AdminTournamentsPage() {
       setBracketMessage("Не удалось создать сетку: "+(error?.message||"Неизвестная ошибка"));
     }finally{setBracketBusy(false);}
   }
+  async function generateRemainingRounds(){
+    if(!supabase||!bracketTournament||bracketBusy)return;
+    const main=bracketMatches.filter(m=>m.bracket_type!=="GROUP").sort((a,b)=>a.round_number-b.round_number||a.match_number-b.match_number);
+    if(!main.length){setBracketMessage("Сначала создай первые матчи вручную.");return;}
+    const lastRound=Math.max(...main.map(m=>m.round_number));
+    let current=main.filter(m=>m.round_number===lastRound).sort((a,b)=>a.match_number-b.match_number);
+    if(current.length<2){setBracketMessage("В последнем раунде должно быть минимум два матча, чтобы создать следующий раунд.");return;}
+    if(current.some(m=>m.next_match_id)){setBracketMessage("У матчей последнего раунда уже есть связи. Проверь их перед генерацией.");return;}
+    setBracketBusy(true);setBracketMessage("");
+    try{
+      let round=lastRound;
+      let matchNoStart=Math.max(0,...main.filter(m=>m.round_number===round+1).map(m=>m.match_number));
+      while(current.length>1){
+        round+=1;
+        const nextCount=Math.ceil(current.length/2);
+        const rows=Array.from({length:nextCount},(_,i)=>({tournament_id:bracketTournament.id,round_number:round,match_number:matchNoStart+i+1,bracket_type:"MAIN",team_a:null,team_b:null,winner_team:null,score_a:null,score_b:null,next_match_id:null,next_slot:null,status:"SCHEDULED"}));
+        const {data,error}=await supabase.from("tournament_matches").insert(rows).select("*");
+        if(error)throw error;
+        const created=(data||[]) as Match[];
+        for(let i=0;i<current.length;i++){
+          const target=created[Math.floor(i/2)];
+          if(!target)continue;
+          const {error:linkError}=await supabase.from("tournament_matches").update({next_match_id:target.id,next_slot:i%2===0?"A":"B"}).eq("id",current[i].id);
+          if(linkError)throw linkError;
+        }
+        current=created;
+        matchNoStart=0;
+      }
+      setBracketMessage("Оставшиеся раунды созданы на основе твоей сетки. Все предыдущие матчи и команды сохранены.");
+      await openBracket(bracketTournament);
+    }catch(error:any){
+      setBracketMessage("Не удалось создать оставшиеся раунды: "+(error?.message||"ошибка"));
+      await openBracket(bracketTournament);
+    }finally{setBracketBusy(false);}
+  }
   async function addManualMatch(){
     if(!supabase||!bracketTournament)return;
     if(!manualA.trim()&&!manualB.trim()){setBracketMessage("Выбери хотя бы одну команду. Второй слот может остаться TBD для победителя предыдущего матча.");return;}
@@ -252,6 +287,7 @@ export default function AdminTournamentsPage() {
     <label style={{display:"grid",gap:6,fontSize:11,color:"#b6c6dc"}}>TEAM 1<select value={manualA} onChange={e=>setManualA(e.target.value)} style={{padding:10,background:"#080f19",border:"1px solid #40536d",borderRadius:6,color:"#fff"}}><option value="">SELECT TEAM</option>{bracketTeams.map((team,i)=><option key={i} value={team.team_name}>{team.team_name}</option>)}</select></label>
     <label style={{display:"grid",gap:6,fontSize:11,color:"#b6c6dc"}}>TEAM 2<select value={manualB} onChange={e=>setManualB(e.target.value)} style={{padding:10,background:"#080f19",border:"1px solid #40536d",borderRadius:6,color:"#fff"}}><option value="">SELECT TEAM</option>{bracketTeams.map((team,i)=><option key={i} value={team.team_name}>{team.team_name}</option>)}</select></label>
   </div>
+  <button type="button" onClick={generateRemainingRounds} disabled={bracketBusy||!bracketMatches.length} style={{marginTop:12,marginLeft:8,padding:"11px 16px",border:"1px solid #6b8eb8",borderRadius:7,background:"#1b3857",color:"#fff",fontWeight:800}}>GENERATE REMAINING ROUNDS</button>
   <button type="button" onClick={addManualMatch} disabled={bracketBusy||(!manualA.trim()&&!manualB.trim())} style={{marginTop:12,padding:"11px 16px",border:0,borderRadius:7,background:"#d52b3a",color:"#fff",fontWeight:800}}>ADD MATCH</button>
 </div>}
 </div>{bracketMatches.length>0&&bracketTournament.game==="EA SPORTS FC"&&<button type="button" className="bracket-action bracket-action-muted" onClick={assignStations} disabled={bracketBusy} style={{margin:"0 0 14px",padding:"10px 14px"}}>AUTO-ASSIGN STATIONS</button>}{!bracketMatches.length?<p style={{color:"#91a3bd"}}>Сетка ещё не создана. Участники сохраняются отдельно.</p>:<div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(280px,1fr))",gap:12}}>{bracketMatches.map(m=><article key={m.id} style={{background:"#0b1320",border:"1px solid #2b3b52",borderRadius:10,padding:14}}><div style={{display:"flex",justifyContent:"space-between",marginBottom:12}}><b>{m.bracket_type==="GROUP"?`GROUP ${m.group_number||1} · MATCH ${m.match_number}`:`MATCH ${m.match_number} · ROUND ${m.round_number}`}</b><span style={{color:m.status==="LIVE"?"#ef5968":"#91a3bd"}}>{m.status}</span></div>{bracketTournament.game==="EA SPORTS FC"?<label style={{display:"grid",gap:7,fontSize:12,color:"#f0f0f0",marginTop:8}}>FIELD / STATION<input defaultValue={m.map_name||""} placeholder="Station 1" onBlur={e=>void updateMatch(m,{map_name:e.target.value.trim()||null})} style={{width:"100%",padding:10,background:"#080808",border:"1px solid #555",borderRadius:6,color:"#fff"}}/></label>:<><label style={{display:"block",fontSize:12,color:"#9aabc2"}}>CYBERSHOKE ROOM URL<input defaultValue={m.cybershoke_url||""} placeholder="https://cybershoke.net/..." onBlur={e=>supabase!.from("tournament_matches").update({cybershoke_url:e.target.value||null}).eq("id",m.id)}/></label><label style={{display:"block",fontSize:12,color:"#9aabc2",marginTop:8}}>MAP<input defaultValue={m.map_name||""} placeholder="Map name" onBlur={e=>void updateMatch(m,{map_name:e.target.value.trim()||null})}/></label></>}<div style={{display:"grid",gridTemplateColumns:"1fr 56px 12px 56px 1fr",alignItems:"center",gap:5,marginTop:14}}>{manualMode?<select aria-label="Team 1" value={m.team_a||""} onChange={e=>{const value=e.target.value||null;if(value!==m.team_a)void updateMatch(m,{team_a:value,winner_team:null,score_a:null,score_b:null,status:"SCHEDULED"});}} style={{minWidth:0,width:"100%",padding:8,background:"#111d2c",border:"1px solid #5276a4",borderRadius:6,color:"#fff",fontSize:11}}><option value="">TBD</option>{bracketTeams.map((team,i)=><option key={i} value={team.team_name}>{team.team_name}</option>)}</select>:<b style={{fontSize:12}}>{m.team_a||"TBD"}</b>}<input aria-label="Score A" type="number" min="0" value={bracketScores[m.id]?.a??String(m.score_a??"")} onChange={e=>setBracketScores(v=>({...v,[m.id]:{a:e.target.value,b:v[m.id]?.b??String(m.score_b??"")}}))}/><span>:</span><input aria-label="Score B" type="number" min="0" value={bracketScores[m.id]?.b??String(m.score_b??"")} onChange={e=>setBracketScores(v=>({...v,[m.id]:{a:v[m.id]?.a??String(m.score_a??""),b:e.target.value}}))}/>{manualMode?<select aria-label="Team 2" value={m.team_b||""} onChange={e=>{const value=e.target.value||null;if(value!==m.team_b)void updateMatch(m,{team_b:value,winner_team:null,score_a:null,score_b:null,status:"SCHEDULED"});}} style={{minWidth:0,width:"100%",padding:8,background:"#111d2c",border:"1px solid #5276a4",borderRadius:6,color:"#fff",fontSize:11}}><option value="">TBD</option>{bracketTeams.map((team,i)=><option key={i} value={team.team_name}>{team.team_name}</option>)}</select>:<b style={{fontSize:12}}>{m.team_b||"TBD"}</b>}</div><div style={{display:"grid",gridTemplateColumns:"minmax(0,1fr) 110px",gap:8,marginTop:12}}>
