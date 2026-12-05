@@ -37,7 +37,7 @@ export async function GET(request: NextRequest) {
   if (!tournamentId) return NextResponse.json({ tournaments: tournaments || [], matches: [] });
   const { data: matches, error: matchError } = await access.db
     .from("tournament_matches")
-    .select("id,tournament_id,round_number,match_number,bracket_type,group_number,team_a,team_b,winner_team,score_a,score_b,next_match_id,next_slot,status,map_name,scheduled_at")
+    .select("id,tournament_id,round_number,match_number,bracket_type,group_number,team_a,team_b,winner_team,score_a,score_b,next_match_id,next_slot,status,map_name,scheduled_at,cybershoke_url")
     .eq("tournament_id", tournamentId)
     .order("round_number", { ascending: true })
     .order("match_number", { ascending: true });
