@@ -65,7 +65,7 @@ async function tick(){
     document.querySelector('#ts').textContent=g.tScore??0;
     document.querySelector('#round').textContent=g.round||'—';
     document.querySelector('#map').textContent=g.map&&g.map!=='—'?String(g.map).replaceAll('_',' '):'—';
-    document.querySelector('#timer').textContent=g.timer||'—';
+    document.querySelector('#timer').textContent=g.timer==null?'—':`${Math.floor(Number(g.timer)/60)}:${String(Number(g.timer)%60).padStart(2,'0')}`;
     document.querySelector('#bomb').textContent=g.bomb||'—';
     document.querySelector('#phase').textContent=g.connected?(g.phase||'LIVE'):'WAITING FOR CS2';
     document.querySelector('#connection').className='dot'+(g.connected?' live':'');
