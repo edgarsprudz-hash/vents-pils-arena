@@ -52,7 +52,24 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const matchId = typeof body.matchId === "string" ? body.matchId : "";
     const status = body.status;
-    if (!matchId || !["SCHEDULED", "LIVE", "COMPLETED"].includes(status)) {
+    if (!matchId) return NextResponse.json({ error: "Match ID is required." }, { status: 400 });
+    if (body.action === "SAVE_ROOM_LINK") {
+      const rawLink = typeof body.cybershokeUrl === "string" ? body.cybershokeUrl.trim() : "";
+      if (rawLink) {
+        try {
+          const parsed = new URL(rawLink);
+          if (!["http:", "https:"].includes(parsed.protocol)) throw new Error();
+        } catch {
+          return NextResponse.json({ error: "Enter a valid http or https room link." }, { status: 400 });
+        }
+      }
+      const { error } = await access.db.from("tournament_matches")
+        .update({ cybershoke_url: rawLink || null, updated_at: new Date().toISOString() })
+        .eq("id", matchId);
+      if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+      return NextResponse.json({ success: true, matchId, cybershoke_url: rawLink || null });
+    }
+    if (!["SCHEDULED", "LIVE", "COMPLETED"].includes(status)) {
       return NextResponse.json({ error: "Invalid match update." }, { status: 400 });
     }
     const { data: match, error: readError } = await access.db
