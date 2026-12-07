@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { supabase } from "../../../lib/supabase";
 type Scene = "live" | "intro" | "replay" | "halftime" | "fulltime" | "starting" | "standings";
 type MatchState = { home:string; away:string; homeScore:number; awayScore:number; clock:number; running:boolean; scene:Scene; tournament:string; round:string; lastEvent:string };
 const KEY="va-fc-control-state-v1";
@@ -9,9 +10,11 @@ const time=(s:number)=>`${Math.floor(s/60).toString().padStart(2,"0")}:${(s%60).
 export default function FCOverlayPage(){
  const [m,setM]=useState<MatchState>(fallback);
  useEffect(()=>{
-  const read=()=>{try{const v=localStorage.getItem(KEY);if(v)setM({...fallback,...JSON.parse(v)});}catch{}};
-  read();window.addEventListener("storage",read);const id=window.setInterval(read,500);
-  return()=>{window.removeEventListener("storage",read);window.clearInterval(id);};
+  if(!supabase)return;
+  const channel=supabase.channel("va-fc-control",{config:{broadcast:{self:false}}})
+   .on("broadcast",{event:"match-state"},({payload})=>{if(payload?.state)setM({...fallback,...payload.state});})
+   .subscribe();
+  return()=>{void supabase.removeChannel(channel);};
  },[]);
  const [flash,setFlash]=useState(false);
  useEffect(()=>{if(m.scene!=="replay")return;setFlash(true);const id=window.setTimeout(()=>setFlash(false),2200);return()=>window.clearTimeout(id);},[m.scene,m.lastEvent]);
