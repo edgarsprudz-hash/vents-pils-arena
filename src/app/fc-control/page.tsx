@@ -1,143 +1,44 @@
 "use client";
-
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { supabase } from "../../lib/supabase";
-
-type Scene = "live" | "intro" | "replay" | "halftime" | "fulltime" | "starting" | "standings";
-type MatchState = {
-  home: string; away: string; homeScore: number; awayScore: number;
-  clock: number; running: boolean; scene: Scene; tournament: string; round: string;
-  lastEvent: string; updatedAt: number;
-};
-const KEY = "va-fc-control-state-v1";
-const initial: MatchState = { home: "PLAYER 1", away: "PLAYER 2", homeScore: 0, awayScore: 0, clock: 0, running: false, scene: "live", tournament: "EA FC CUP VENTSPILS", round: "FINAL", lastEvent: "", updatedAt: Date.now() };
-const scenes: { id: Scene; label: string }[] = [
-  { id: "starting", label: "STARTING SOON" }, { id: "intro", label: "PLAYER INTRO" }, { id: "live", label: "LIVE MATCH" },
-  { id: "replay", label: "REPLAY" }, { id: "halftime", label: "HALF-TIME" }, { id: "fulltime", label: "FULL TIME" }, { id: "standings", label: "STANDINGS" }
-];
-const clockText = (s: number) => `${Math.floor(s / 60).toString().padStart(2, "0")}:${(s % 60).toString().padStart(2, "0")}`;
-export default function FCControlPage() {
-  const [match, setMatch] = useState<MatchState>(initial);
-  const [notice, setNotice] = useState("CONNECTING TO OBS BRIDGE");
-  const [syncStatus, setSyncStatus] = useState("CONNECTING");
-  const latestMatch = useRef(match);
-  const channelRef = useRef<any>(null);
-  useEffect(() => { latestMatch.current = match; }, [match]);
-  useEffect(() => {
-    try { const saved = localStorage.getItem(KEY); if (saved) setMatch({ ...initial, ...JSON.parse(saved) }); } catch {}
-  }, []);
-  useEffect(() => {
-    localStorage.setItem(KEY, JSON.stringify({ ...match, updatedAt: Date.now() }));
-  }, [match]);
-  useEffect(() => {
-    if (!supabase) { setSyncStatus("SUPABASE NOT CONFIGURED"); setNotice("REALTIME CONNECTION UNAVAILABLE"); return; }
-    const channel = supabase.channel("va-fc-control", { config: { broadcast: { self: false } } })
-      .on("broadcast", { event: "match-state" }, ({ payload }) => {
-        if (payload?.state) setMatch({ ...initial, ...payload.state });
-      });
-    channelRef.current = channel;
-    channel.subscribe((status) => {
-      if (status === "SUBSCRIBED") {
-        setSyncStatus("OBS BRIDGE CONNECTED"); setNotice("REALTIME SYNC ACTIVE");
-        channel.send({ type: "broadcast", event: "match-state", payload: { state: latestMatch.current } });
-      } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
-        setSyncStatus("CONNECTION ERROR"); setNotice("CHECK SUPABASE REALTIME");
-      }
-    });
-    return () => { channelRef.current = null; void supabase.removeChannel(channel); };
-  }, []);
-  useEffect(() => {
-    if (syncStatus !== "OBS BRIDGE CONNECTED" || !channelRef.current) return;
-    channelRef.current.send({ type: "broadcast", event: "match-state", payload: { state: { ...match, updatedAt: Date.now() } } });
-  }, [match, syncStatus]);
-  useEffect(() => {
-    if (!match.running) return;
-    const id = window.setInterval(() => setMatch(m => ({ ...m, clock: m.clock + 1 })), 1000);
-    return () => window.clearInterval(id);
-  }, [match.running]);
-  const update = (patch: Partial<MatchState>) => setMatch(m => ({ ...m, ...patch }));
-  const goal = (side: "home" | "away") => {
-    setMatch(m => ({ ...m, homeScore: m.homeScore + (side === "home" ? 1 : 0), awayScore: m.awayScore + (side === "away" ? 1 : 0), scene: "replay", lastEvent: `GOAL · ${side === "home" ? m.home : m.away} · ${clockText(m.clock)}` }));
-    setNotice("GOAL EVENT SENT TO OVERLAY");
-  };
-  const reset = () => { if (confirm("Reset match score and clock?")) { setMatch({ ...initial, home: match.home, away: match.away, tournament: match.tournament, round: match.round }); setNotice("MATCH RESET"); } };
-  const selected = useMemo(() => scenes.find(s => s.id === match.scene)?.label || "LIVE MATCH", [match.scene]);
-  const button = (active = false): CSSProperties => ({ border: active ? "1px solid #ef233c" : "1px solid #303038", background: active ? "rgba(239,35,60,.16)" : "#17171c", color: active ? "#fff" : "#b9b9c3", borderRadius: 9, padding: "11px 13px", cursor: "pointer", fontWeight: 800, letterSpacing: ".06em", fontSize: 11 });
-  const field: CSSProperties = { width: "100%", background: "#0c0c10", color: "#fff", border: "1px solid #303038", borderRadius: 9, padding: "12px 13px", outline: "none", fontSize: 14 };
-  return <main style={{ minHeight: "100vh", background: "#09090c", color: "#f7f7f8", fontFamily: "Arial, Helvetica, sans-serif", padding: "28px clamp(16px,4vw,48px) 48px" }}>
-    <style>{`*{box-sizing:border-box}button:hover{filter:brightness(1.18)}input:focus{border-color:#ef233c!important}.panel{background:linear-gradient(145deg,#17171d,#101014);border:1px solid #292930;border-radius:16px;padding:20px}.muted{color:#8e8e99}.eyebrow{font-size:10px;letter-spacing:.22em;font-weight:900;color:#ef233c}.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}@media(max-width:850px){.maincol,.sidecol{grid-column:span 12!important}.scenegrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}} .scenegrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}`}</style>
-    <header style={{ maxWidth: 1400, margin: "0 auto 28px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 13 }}><div style={{ width: 42, height: 42, border: "2px solid #ef233c", transform: "rotate(45deg)", display: "grid", placeItems: "center" }}><span style={{ transform: "rotate(-45deg)", fontWeight: 1000, color: "#ef233c" }}>VA</span></div><div><div style={{ fontWeight: 1000, letterSpacing: ".14em" }}>VENTSPILS <span style={{ color: "#ef233c" }}>ARENA</span></div><div className="muted" style={{ fontSize: 10, letterSpacing: ".2em", marginTop: 4 }}>FC CONTROL / BROADCAST DESK</div></div></div>
-      <div style={{ display: "flex", alignItems: "center", gap: 10 }}><span style={{ width: 7, height: 7, background: syncStatus === "OBS BRIDGE CONNECTED" ? "#22c55e" : "#f59e0b", borderRadius: 9 }} /><span className="muted" style={{ fontSize: 10, letterSpacing: ".12em" }}>{syncStatus}</span><a href="/fc-control/overlay" target="_blank" rel="noreferrer" style={{ color: "#fff", background: "#e11d35", padding: "11px 15px", borderRadius: 8, textDecoration: "none", fontSize: 11, fontWeight: 900, letterSpacing: ".08em" }}>OPEN OBS OVERLAY ↗</a></div>
-    </header>
-    <div style={{ maxWidth: 1400, margin: "0 auto" }}>
-      <div style={{ marginBottom: 22 }}><div className="eyebrow">MATCH OPERATIONS / 01</div><h1 style={{ fontSize: "clamp(28px,4vw,44px)", margin: "8px 0 5px", fontWeight: 1000, letterSpacing: "-.04em" }}>BROADCAST <span style={{ color: "#ef233c" }}>CONTROL</span></h1><div className="muted" style={{ fontSize: 12 }}>Control the match graphics, score and live broadcast scenes.</div></div>
-      <div className="grid">
-        <section className="maincol" style={{ gridColumn: "span 8", display: "flex", flexDirection: "column", gap: 16 }}>
-          <div className="panel">
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18 }}><div className="eyebrow">LIVE MATCH PREVIEW</div><span style={{ color: match.running ? "#22c55e" : "#a1a1aa", fontSize: 10, fontWeight: 900, letterSpacing: ".15em" }}>{match.running ? "● CLOCK RUNNING" : "○ CLOCK PAUSED"}</span></div>
-            <div style={{ background: "radial-gradient(ellipse at 50% 0%,rgba(180,20,40,.22),transparent 65%),#08080b", border: "1px solid #292930", borderRadius: 12, padding: "26px 18px", textAlign: "center" }}>
-              <div className="muted" style={{ fontSize: 10, letterSpacing: ".24em", fontWeight: 900 }}>{match.tournament} · {match.round}</div>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", alignItems: "center", gap: 12, marginTop: 20 }}>
-                <div><div style={{ fontSize: "clamp(14px,2vw,22px)", fontWeight: 1000 }}>{match.home}</div><div className="muted" style={{ fontSize: 9, letterSpacing: ".2em", marginTop: 6 }}>HOME</div></div>
-                <div style={{ fontSize: "clamp(38px,6vw,68px)", fontWeight: 1000, letterSpacing: "-.06em", fontVariantNumeric: "tabular-nums" }}>{match.homeScore}<span style={{ color: "#ef233c", padding: "0 9px" }}>:</span>{match.awayScore}</div>
-                <div><div style={{ fontSize: "clamp(14px,2vw,22px)", fontWeight: 1000 }}>{match.away}</div><div className="muted" style={{ fontSize: 9, letterSpacing: ".2em", marginTop: 6 }}>AWAY</div></div>
-              </div>
-              <div style={{ marginTop: 15, color: "#ef233c", fontWeight: 900, fontSize: 20, fontVariantNumeric: "tabular-nums" }}>{clockText(match.clock)}</div>
-              <div style={{ marginTop: 17, fontSize: 10, letterSpacing: ".2em", color: "#9b9ba5" }}>SCENE: {selected}</div>
-            </div>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 16 }}>
-              <button style={button()} onClick={() => update({ running: !match.running })}>{match.running ? "Ⅱ PAUSE CLOCK" : "▶ START CLOCK"}</button>
-              <button style={button()} onClick={() => update({ clock: 0, running: false })}>RESET CLOCK</button>
-              <button style={button()} onClick={() => update({ clock: match.clock + 60 })}>+1 MIN</button>
-              <button style={button()} onClick={reset}>RESET MATCH</button>
-            </div>
-          </div>
-          <div className="panel">
-            <div className="eyebrow" style={{ marginBottom: 14 }}>SCENE SWITCHER</div>
-            <div className="scenegrid">{scenes.map(s => <button key={s.id} style={button(match.scene === s.id)} onClick={() => update({ scene: s.id })}>{s.label}</button>)}</div>
-          </div>
-          <div className="panel">
-            <div className="eyebrow" style={{ marginBottom: 14 }}>MATCH EVENTS</div>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-              <button style={{ ...button(), background: "#b5122a", color: "#fff", border: 0, padding: 16 }} onClick={() => goal("home")}>＋ GOAL · {match.home}</button>
-              <button style={{ ...button(), background: "#b5122a", color: "#fff", border: 0, padding: 16 }} onClick={() => goal("away")}>＋ GOAL · {match.away}</button>
-            </div>
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
-              <button style={button()} onClick={() => update({ scene: "replay" })}>▶ PLAY REPLAY TRANSITION</button>
-              <button style={button()} onClick={() => update({ scene: "halftime", running: false })}>HALF-TIME</button>
-              <button style={button()} onClick={() => update({ scene: "fulltime", running: false })}>FULL TIME</button>
-              <button style={button()} onClick={() => update({ scene: "live" })}>RETURN TO LIVE</button>
-            </div>
-            <div className="muted" style={{ fontSize: 11, marginTop: 14 }}>Last event: {match.lastEvent || "No events yet"}</div>
-          </div>
-        </section>
-        <aside className="sidecol" style={{ gridColumn: "span 4", display: "flex", flexDirection: "column", gap: 16 }}>
-          <div className="panel">
-            <div className="eyebrow" style={{ marginBottom: 15 }}>MATCH CONFIGURATION</div>
-            <label className="muted" style={{ fontSize: 10, display: "block", marginBottom: 6 }}>HOME PLAYER / TEAM</label><input value={match.home} onChange={e => update({ home: e.target.value })} style={field} />
-            <label className="muted" style={{ fontSize: 10, display: "block", margin: "14px 0 6px" }}>AWAY PLAYER / TEAM</label><input value={match.away} onChange={e => update({ away: e.target.value })} style={field} />
-            <label className="muted" style={{ fontSize: 10, display: "block", margin: "14px 0 6px" }}>TOURNAMENT</label><input value={match.tournament} onChange={e => update({ tournament: e.target.value })} style={field} />
-            <label className="muted" style={{ fontSize: 10, display: "block", margin: "14px 0 6px" }}>STAGE / ROUND</label><input value={match.round} onChange={e => update({ round: e.target.value })} style={field} />
-          </div>
-          <div className="panel">
-            <div className="eyebrow" style={{ marginBottom: 12 }}>SCORE ADJUSTMENT</div>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-              <div><div className="muted" style={{ fontSize: 10, marginBottom: 8 }}>HOME</div><div style={{ display: "flex", gap: 6 }}><button style={button()} onClick={() => update({ homeScore: Math.max(0, match.homeScore - 1) })}>−</button><button style={button()} onClick={() => update({ homeScore: match.homeScore + 1 })}>＋</button></div></div>
-              <div><div className="muted" style={{ fontSize: 10, marginBottom: 8 }}>AWAY</div><div style={{ display: "flex", gap: 6 }}><button style={button()} onClick={() => update({ awayScore: Math.max(0, match.awayScore - 1) })}>−</button><button style={button()} onClick={() => update({ awayScore: match.awayScore + 1 })}>＋</button></div></div>
-            </div>
-          </div>
-          <div className="panel">
-            <div className="eyebrow" style={{ marginBottom: 10 }}>OBS CONNECTION</div>
-            <div style={{ fontSize: 13, fontWeight: 800 }}>Browser Source URL</div>
-            <code style={{ display: "block", background: "#09090c", borderRadius: 8, padding: 10, marginTop: 8, color: "#f87186", fontSize: 11, overflowWrap: "anywhere" }}>{typeof window !== "undefined" ? window.location.origin : ""}/fc-control/overlay</code>
-            <button style={{ ...button(), width: "100%", marginTop: 10 }} onClick={() => { navigator.clipboard?.writeText(window.location.origin + "/fc-control/overlay"); setNotice("OVERLAY URL COPIED"); }}>COPY OVERLAY URL</button>
-            <div className="muted" style={{ fontSize: 10, marginTop: 10 }}>Add this URL as an OBS Browser Source. The control panel and OBS overlay sync through Supabase Realtime, including separate browser sessions.</div>
-          </div>
-          <div style={{ color: "#888891", fontSize: 10, letterSpacing: ".12em", padding: "0 4px" }}>● {notice}</div>
-        </aside>
-      </div>
-      <footer className="muted" style={{ fontSize: 10, marginTop: 28, letterSpacing: ".12em" }}>VENTSPILS ARENA · FC CONTROL MVP · EA SPORTS FC 26</footer>
-    </div>
-  </main>;
+import {useEffect,useMemo,useRef,useState,type CSSProperties} from "react";
+import {supabase} from "../../lib/supabase";
+type Scene="live"|"intro"|"replay"|"halftime"|"fulltime"|"starting"|"standings";
+type Match={home:string;away:string;homeScore:number;awayScore:number;clock:number;running:boolean;scene:Scene;tournament:string;round:string;lastEvent:string;updatedAt:number};
+const initial:Match={home:"PLAYER 1",away:"PLAYER 2",homeScore:0,awayScore:0,clock:0,running:false,scene:"live",tournament:"EA FC CUP VENTSPILS",round:"FINAL",lastEvent:"",updatedAt:Date.now()};
+const scenes:{id:Scene;label:string}[]=[{id:"starting",label:"STARTING SOON"},{id:"intro",label:"PLAYER INTRO"},{id:"live",label:"LIVE MATCH"},{id:"replay",label:"MATCH EVENT"},{id:"halftime",label:"HALF-TIME"},{id:"fulltime",label:"FULL TIME"},{id:"standings",label:"STANDINGS"}];
+const fmt=(n:number)=>`${Math.floor(n/60).toString().padStart(2,"0")}:${(n%60).toString().padStart(2,"0")}`;
+export default function FCControlPage(){
+ const [m,setM]=useState<Match>(initial),[status,setStatus]=useState("CONNECTING"),[notice,setNotice]=useState("INITIALIZING");
+ const latest=useRef(m),channel=useRef<any>(null);useEffect(()=>{latest.current=m},[m]);
+ useEffect(()=>{try{const s=localStorage.getItem("va-fc-control-state-v1");if(s)setM({...initial,...JSON.parse(s)})}catch{}},[]);
+ useEffect(()=>{try{localStorage.setItem("va-fc-control-state-v1",JSON.stringify(m))}catch{}},[m]);
+ useEffect(()=>{if(!supabase){setStatus("SUPABASE NOT CONFIGURED");setNotice("REALTIME UNAVAILABLE");return}
+ const ch=supabase.channel("va-fc-control",{config:{broadcast:{self:false}}}).on("broadcast",{event:"match-state"},({payload})=>{if(payload?.state)setM({...initial,...payload.state})});
+ channel.current=ch;ch.subscribe((s)=>{if(s==="SUBSCRIBED"){setStatus("CONNECTED");setNotice("REALTIME SYNC ACTIVE");ch.send({type:"broadcast",event:"match-state",payload:{state:latest.current}})}else if(s==="CHANNEL_ERROR"||s==="TIMED_OUT"){setStatus("CONNECTION ERROR");setNotice("CHECK SUPABASE REALTIME")}});
+ return()=>{channel.current=null;void supabase.removeChannel(ch)}},[]);
+ useEffect(()=>{if(status==="CONNECTED"&&channel.current)channel.current.send({type:"broadcast",event:"match-state",payload:{state:{...m,updatedAt:Date.now()}}})},[m,status]);
+ useEffect(()=>{if(!m.running)return;const id=window.setInterval(()=>setM(v=>({...v,clock:v.clock+1})),1000);return()=>window.clearInterval(id)},[m.running]);
+ const update=(p:Partial<Match>)=>setM(v=>({...v,...p}));
+ const event=(name:string,side?:"home"|"away",score=false)=>{setM(v=>({...v,homeScore:v.homeScore+(score&&side==="home"?1:0),awayScore:v.awayScore+(score&&side==="away"?1:0),lastEvent:`${name} · ${side==="home"?v.home:side==="away"?v.away:""} · ${fmt(v.clock)}`.replace(" ·  · "," · "),scene:"replay"}));setNotice(name+" SENT TO OVERLAY")};
+ const reset=()=>{if(confirm("Reset score, clock and match?")){setM({...initial,home:m.home,away:m.away,tournament:m.tournament,round:m.round});setNotice("MATCH RESET")}};
+ const btn=(active=false):CSSProperties=>({background:active?"#54131f":"#17171c",border:"1px solid "+(active?"#ef233c":"#303038"),color:"#fff",borderRadius:8,padding:"12px 10px",fontSize:11,fontWeight:900,letterSpacing:".04em",cursor:"pointer"});
+ const field:CSSProperties={width:"100%",background:"#0b0b0f",color:"#fff",border:"1px solid #303038",borderRadius:8,padding:12,marginTop:6};
+ const group=(title:string,items:{label:string;run:()=>void;color?:string}[]) => <div style={{marginTop:15}}><div className="muted" style={{fontSize:10,fontWeight:900,letterSpacing:".16em",marginBottom:8}}>{title}</div><div className="two">{items.map((x,i)=><button key={i} style={{...btn(),background:x.color||"#17171c"}} onClick={x.run}>{x.label}</button>)}</div></div>;
+ const sceneName=useMemo(()=>scenes.find(s=>s.id===m.scene)?.label||"LIVE",[m.scene]);
+ return <main style={{minHeight:"100vh",background:"#09090c",color:"#fff",fontFamily:"Arial,sans-serif",padding:"25px clamp(14px,4vw,44px)"}}>
+ <style>{`*{box-sizing:border-box}button:hover{filter:brightness(1.2)}input:focus{border-color:#ef233c!important}.wrap{max-width:1400px;margin:auto}.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,1fr);gap:15px}.stack{display:flex;flex-direction:column;gap:15px}.panel{background:linear-gradient(145deg,#17171d,#101014);border:1px solid #292930;border-radius:14px;padding:18px}.eyebrow{font-size:10px;letter-spacing:.2em;color:#ef233c;font-weight:900}.muted{color:#92929d}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.scenes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}@media(max-width:850px){.layout{grid-template-columns:1fr}}@media(max-width:600px){.scenes{grid-template-columns:repeat(2,1fr)}}`}</style>
+ <header className="wrap" style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap",marginBottom:25}}><div><b style={{letterSpacing:".14em"}}>VENTSPILS <span style={{color:"#ef233c"}}>ARENA</span></b><div className="muted" style={{fontSize:10,letterSpacing:".18em",marginTop:5}}>FC MATCH CONTROL / BROADCAST DESK</div></div><div style={{display:"flex",alignItems:"center",gap:12}}><b style={{fontSize:10,color:status==="CONNECTED"?"#4ade80":"#fbbf24"}}>● {status}</b><a href="/fc-control/overlay" target="_blank" rel="noreferrer" style={{background:"#e11d35",color:"#fff",padding:"12px 14px",borderRadius:8,textDecoration:"none",fontSize:11,fontWeight:900}}>OPEN OBS OVERLAY ↗</a></div></header>
+ <div className="wrap"><div className="eyebrow">MATCH OPERATIONS / 01</div><h1 style={{fontSize:"clamp(28px,4vw,42px)",margin:"8px 0"}}>MATCH <span style={{color:"#ef233c"}}>CONTROL</span></h1><p className="muted" style={{fontSize:12,marginBottom:20}}>Manual operator panel. Score, clock and events sync to the OBS overlay.</p>
+ <div className="layout"><section className="stack">
+ <div className="panel"><div style={{display:"flex",justifyContent:"space-between",marginBottom:14}}><span className="eyebrow">LIVE MATCH PREVIEW</span><b style={{fontSize:10,color:m.running?"#4ade80":"#aaa"}}>{m.running?"● CLOCK RUNNING":"○ CLOCK PAUSED"}</b></div><div style={{background:"radial-gradient(ellipse at top,rgba(170,0,35,.23),transparent 65%),#08080b",border:"1px solid #292930",borderRadius:10,padding:"25px 12px",textAlign:"center"}}><div className="muted" style={{fontSize:10,letterSpacing:".2em"}}>{m.tournament} · {m.round}</div><div style={{display:"grid",gridTemplateColumns:"1fr auto 1fr",alignItems:"center",gap:8,marginTop:18}}><b>{m.home}</b><strong style={{fontSize:"clamp(38px,6vw,65px)",fontVariantNumeric:"tabular-nums"}}>{m.homeScore}<span style={{color:"#ef233c"}}> : </span>{m.awayScore}</strong><b>{m.away}</b></div><div style={{fontSize:22,color:"#ef233c",fontWeight:900,marginTop:10}}>{fmt(m.clock)}</div><div className="muted" style={{fontSize:10,marginTop:8}}>SCENE: {sceneName}</div></div><div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:13}}><button style={btn(m.running)} onClick={()=>update({running:!m.running})}>{m.running?"Ⅱ PAUSE":"▶ START CLOCK"}</button><button style={btn()} onClick={()=>update({clock:m.clock+60})}>+1 MIN</button><button style={btn()} onClick={()=>update({clock:0,running:false})}>RESET CLOCK</button><button style={btn()} onClick={reset}>RESET MATCH</button></div></div>
+ <div className="panel"><div className="eyebrow">MATCH EVENTS / OPERATOR ACTIONS</div>
+ {group("GOALS",[{label:"＋ GOAL · "+m.home,run:()=>event("GOAL","home",true),color:"#681426"},{label:"＋ GOAL · "+m.away,run:()=>event("GOAL","away",true),color:"#681426"}])}
+ {group("CARDS",[{label:"YELLOW · "+m.home,run:()=>event("YELLOW CARD", "home"),color:"#55420f"},{label:"YELLOW · "+m.away,run:()=>event("YELLOW CARD","away"),color:"#55420f"},{label:"RED · "+m.home,run:()=>event("RED CARD","home"),color:"#681426"},{label:"RED · "+m.away,run:()=>event("RED CARD","away"),color:"#681426"}])}
+ {group("PENALTIES / OTHER",[{label:"PENALTY · "+m.home,run:()=>event("PENALTY","home")},{label:"PENALTY · "+m.away,run:()=>event("PENALTY","away")},{label:"SUBSTITUTION · "+m.home,run:()=>event("SUBSTITUTION","home")},{label:"SUBSTITUTION · "+m.away,run:()=>event("SUBSTITUTION","away")},{label:"OWN GOAL · "+m.home,run:()=>event("OWN GOAL","home")},{label:"OWN GOAL · "+m.away,run:()=>event("OWN GOAL","away")}])}
+ <div style={{marginTop:14,padding:12,background:"#0b0b0f",borderRadius:8}}><div className="muted" style={{fontSize:9,letterSpacing:".15em"}}>LAST EVENT</div><b style={{fontSize:12,display:"block",marginTop:6}}>{m.lastEvent||"No events yet"}</b><button style={{...btn(),marginTop:10}} onClick={()=>update({scene:"live"})}>RETURN TO LIVE SCOREBOARD</button></div></div>
+ <div className="panel"><div className="eyebrow" style={{marginBottom:12}}>BROADCAST SCENES</div><div className="scenes">{scenes.map(s=><button key={s.id} style={btn(m.scene===s.id)} onClick={()=>update({scene:s.id,running:s.id==="halftime"||s.id==="fulltime"?false:m.running})}>{s.label}</button>)}</div></div>
+ </section><aside className="stack">
+ <div className="panel"><div className="eyebrow" style={{marginBottom:13}}>MATCH SETUP</div>{([["HOME PLAYER / TEAM","home"],["AWAY PLAYER / TEAM","away"],["TOURNAMENT","tournament"],["STAGE / ROUND","round"]] as const).map(([label,key])=><label key={key} className="muted" style={{display:"block",fontSize:10,fontWeight:800,marginBottom:12}}>{label}<input value={m[key]} onChange={e=>update({[key]:e.target.value})} style={field}/></label>)}</div>
+ <div className="panel"><div className="eyebrow" style={{marginBottom:12}}>SCORE CORRECTION</div><div className="two">{(["home","away"] as const).map(side=><div key={side}><div className="muted" style={{fontSize:10,marginBottom:8}}>{side.toUpperCase()}</div><div style={{display:"flex",gap:7}}><button style={btn()} onClick={()=>update({[side==="home"?"homeScore":"awayScore"]:Math.max(0,m[side==="home"?"homeScore":"awayScore"]-1)})}>−</button><button style={btn()} onClick={()=>update({[side==="home"?"homeScore":"awayScore"]:m[side==="home"?"homeScore":"awayScore"]+1})}>＋</button></div></div>)}</div><div className="muted" style={{fontSize:10,marginTop:10}}>For correcting an incorrectly entered score.</div></div>
+ <div className="panel"><div className="eyebrow" style={{marginBottom:12}}>OBS BROWSER SOURCE</div><b style={{fontSize:12}}>Overlay URL</b><code style={{display:"block",background:"#09090c",borderRadius:8,padding:10,marginTop:8,color:"#f87186",fontSize:11,overflowWrap:"anywhere"}}>{typeof window!=="undefined"?window.location.origin:""}/fc-control/overlay</code><button style={{...btn(),width:"100%",marginTop:10}} onClick={()=>{navigator.clipboard?.writeText(window.location.origin+"/fc-control/overlay");setNotice("OVERLAY URL COPIED")}}>COPY OVERLAY URL</button><p className="muted" style={{fontSize:10,lineHeight:1.6}}>OBS → Sources → + → Browser. Paste the URL, set 1920 × 1080. Supabase Realtime must be configured for both browser sessions.</p></div><div className="muted" style={{fontSize:10}}>● {notice}</div>
+ </aside></div><footer className="muted" style={{fontSize:10,marginTop:25,letterSpacing:".12em"}}>VENTSPILS ARENA · FC MATCH CONTROL · MANUAL OPERATOR MODE</footer></div></main>
 }
