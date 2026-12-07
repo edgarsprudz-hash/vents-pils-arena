@@ -10,11 +10,12 @@ const time=(s:number)=>`${Math.floor(s/60).toString().padStart(2,"0")}:${(s%60).
 export default function FCOverlayPage(){
  const [m,setM]=useState<MatchState>(fallback);
  useEffect(()=>{
-  if(!supabase)return;
-  const channel=supabase.channel("va-fc-control",{config:{broadcast:{self:false}}})
+  const client=supabase;
+  if(!client)return;
+  const channel=client.channel("va-fc-control",{config:{broadcast:{self:false}}})
    .on("broadcast",{event:"match-state"},({payload})=>{if(payload?.state)setM({...fallback,...payload.state});})
    .subscribe();
-  return()=>{void supabase.removeChannel(channel);};
+  return()=>{void client.removeChannel(channel);};
  },[]);
  const [flash,setFlash]=useState(false);
  useEffect(()=>{if(m.scene!=="replay")return;setFlash(true);const id=window.setTimeout(()=>setFlash(false),2200);return()=>window.clearTimeout(id);},[m.scene,m.lastEvent]);
