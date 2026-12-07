@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 
 type Scene = "live" | "intro" | "replay" | "halftime" | "fulltime" | "starting" | "standings";
 type MatchState = {
@@ -36,8 +36,8 @@ export default function FCControlPage() {
   };
   const reset = () => { if (confirm("Reset match score and clock?")) { setMatch({ ...initial, home: match.home, away: match.away, tournament: match.tournament, round: match.round }); setNotice("MATCH RESET"); } };
   const selected = useMemo(() => scenes.find(s => s.id === match.scene)?.label || "LIVE MATCH", [match.scene]);
-  const button = (active = false): React.CSSProperties => ({ border: active ? "1px solid #ef233c" : "1px solid #303038", background: active ? "rgba(239,35,60,.16)" : "#17171c", color: active ? "#fff" : "#b9b9c3", borderRadius: 9, padding: "11px 13px", cursor: "pointer", fontWeight: 800, letterSpacing: ".06em", fontSize: 11 });
-  const field: React.CSSProperties = { width: "100%", background: "#0c0c10", color: "#fff", border: "1px solid #303038", borderRadius: 9, padding: "12px 13px", outline: "none", fontSize: 14 };
+  const button = (active = false): CSSProperties => ({ border: active ? "1px solid #ef233c" : "1px solid #303038", background: active ? "rgba(239,35,60,.16)" : "#17171c", color: active ? "#fff" : "#b9b9c3", borderRadius: 9, padding: "11px 13px", cursor: "pointer", fontWeight: 800, letterSpacing: ".06em", fontSize: 11 });
+  const field: CSSProperties = { width: "100%", background: "#0c0c10", color: "#fff", border: "1px solid #303038", borderRadius: 9, padding: "12px 13px", outline: "none", fontSize: 14 };
   return <main style={{ minHeight: "100vh", background: "#09090c", color: "#f7f7f8", fontFamily: "Arial, Helvetica, sans-serif", padding: "28px clamp(16px,4vw,48px) 48px" }}>
     <style>{`*{box-sizing:border-box}button:hover{filter:brightness(1.18)}input:focus{border-color:#ef233c!important}.panel{background:linear-gradient(145deg,#17171d,#101014);border:1px solid #292930;border-radius:16px;padding:20px}.muted{color:#8e8e99}.eyebrow{font-size:10px;letter-spacing:.22em;font-weight:900;color:#ef233c}.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}@media(max-width:850px){.maincol,.sidecol{grid-column:span 12!important}.scenegrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}} .scenegrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}`}</style>
     <header style={{ maxWidth: 1400, margin: "0 auto 28px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
