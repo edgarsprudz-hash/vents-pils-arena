@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { supabase } from "../../lib/supabase";
 
 type Scene = "live" | "intro" | "replay" | "halftime" | "fulltime" | "starting" | "standings";
 type MatchState = {
@@ -17,13 +18,38 @@ const scenes: { id: Scene; label: string }[] = [
 const clockText = (s: number) => `${Math.floor(s / 60).toString().padStart(2, "0")}:${(s % 60).toString().padStart(2, "0")}`;
 export default function FCControlPage() {
   const [match, setMatch] = useState<MatchState>(initial);
-  const [notice, setNotice] = useState("LOCAL CONTROL READY");
+  const [notice, setNotice] = useState("CONNECTING TO OBS BRIDGE");
+  const [syncStatus, setSyncStatus] = useState("CONNECTING");
+  const latestMatch = useRef(match);
+  const channelRef = useRef<any>(null);
+  useEffect(() => { latestMatch.current = match; }, [match]);
   useEffect(() => {
     try { const saved = localStorage.getItem(KEY); if (saved) setMatch({ ...initial, ...JSON.parse(saved) }); } catch {}
   }, []);
   useEffect(() => {
     localStorage.setItem(KEY, JSON.stringify({ ...match, updatedAt: Date.now() }));
   }, [match]);
+  useEffect(() => {
+    if (!supabase) { setSyncStatus("SUPABASE NOT CONFIGURED"); setNotice("REALTIME CONNECTION UNAVAILABLE"); return; }
+    const channel = supabase.channel("va-fc-control", { config: { broadcast: { self: false } } })
+      .on("broadcast", { event: "match-state" }, ({ payload }) => {
+        if (payload?.state) setMatch({ ...initial, ...payload.state });
+      });
+    channelRef.current = channel;
+    channel.subscribe((status) => {
+      if (status === "SUBSCRIBED") {
+        setSyncStatus("OBS BRIDGE CONNECTED"); setNotice("REALTIME SYNC ACTIVE");
+        channel.send({ type: "broadcast", event: "match-state", payload: { state: latestMatch.current } });
+      } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+        setSyncStatus("CONNECTION ERROR"); setNotice("CHECK SUPABASE REALTIME");
+      }
+    });
+    return () => { channelRef.current = null; void supabase.removeChannel(channel); };
+  }, []);
+  useEffect(() => {
+    if (syncStatus !== "OBS BRIDGE CONNECTED" || !channelRef.current) return;
+    channelRef.current.send({ type: "broadcast", event: "match-state", payload: { state: { ...match, updatedAt: Date.now() } } });
+  }, [match, syncStatus]);
   useEffect(() => {
     if (!match.running) return;
     const id = window.setInterval(() => setMatch(m => ({ ...m, clock: m.clock + 1 })), 1000);
@@ -42,7 +68,7 @@ export default function FCControlPage() {
     <style>{`*{box-sizing:border-box}button:hover{filter:brightness(1.18)}input:focus{border-color:#ef233c!important}.panel{background:linear-gradient(145deg,#17171d,#101014);border:1px solid #292930;border-radius:16px;padding:20px}.muted{color:#8e8e99}.eyebrow{font-size:10px;letter-spacing:.22em;font-weight:900;color:#ef233c}.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}@media(max-width:850px){.maincol,.sidecol{grid-column:span 12!important}.scenegrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}} .scenegrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}`}</style>
     <header style={{ maxWidth: 1400, margin: "0 auto 28px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 13 }}><div style={{ width: 42, height: 42, border: "2px solid #ef233c", transform: "rotate(45deg)", display: "grid", placeItems: "center" }}><span style={{ transform: "rotate(-45deg)", fontWeight: 1000, color: "#ef233c" }}>VA</span></div><div><div style={{ fontWeight: 1000, letterSpacing: ".14em" }}>VENTSPILS <span style={{ color: "#ef233c" }}>ARENA</span></div><div className="muted" style={{ fontSize: 10, letterSpacing: ".2em", marginTop: 4 }}>FC CONTROL / BROADCAST DESK</div></div></div>
-      <div style={{ display: "flex", alignItems: "center", gap: 10 }}><span style={{ width: 7, height: 7, background: "#22c55e", borderRadius: 9 }} /><span className="muted" style={{ fontSize: 10, letterSpacing: ".12em" }}>LOCAL SESSION</span><a href="/fc-control/overlay" target="_blank" rel="noreferrer" style={{ color: "#fff", background: "#e11d35", padding: "11px 15px", borderRadius: 8, textDecoration: "none", fontSize: 11, fontWeight: 900, letterSpacing: ".08em" }}>OPEN OBS OVERLAY ↗</a></div>
+      <div style={{ display: "flex", alignItems: "center", gap: 10 }}><span style={{ width: 7, height: 7, background: syncStatus === "OBS BRIDGE CONNECTED" ? "#22c55e" : "#f59e0b", borderRadius: 9 }} /><span className="muted" style={{ fontSize: 10, letterSpacing: ".12em" }}>{syncStatus}</span><a href="/fc-control/overlay" target="_blank" rel="noreferrer" style={{ color: "#fff", background: "#e11d35", padding: "11px 15px", borderRadius: 8, textDecoration: "none", fontSize: 11, fontWeight: 900, letterSpacing: ".08em" }}>OPEN OBS OVERLAY ↗</a></div>
     </header>
     <div style={{ maxWidth: 1400, margin: "0 auto" }}>
       <div style={{ marginBottom: 22 }}><div className="eyebrow">MATCH OPERATIONS / 01</div><h1 style={{ fontSize: "clamp(28px,4vw,44px)", margin: "8px 0 5px", fontWeight: 1000, letterSpacing: "-.04em" }}>BROADCAST <span style={{ color: "#ef233c" }}>CONTROL</span></h1><div className="muted" style={{ fontSize: 12 }}>Control the match graphics, score and live broadcast scenes.</div></div>
@@ -106,7 +132,7 @@ export default function FCControlPage() {
             <div style={{ fontSize: 13, fontWeight: 800 }}>Browser Source URL</div>
             <code style={{ display: "block", background: "#09090c", borderRadius: 8, padding: 10, marginTop: 8, color: "#f87186", fontSize: 11, overflowWrap: "anywhere" }}>{typeof window !== "undefined" ? window.location.origin : ""}/fc-control/overlay</code>
             <button style={{ ...button(), width: "100%", marginTop: 10 }} onClick={() => { navigator.clipboard?.writeText(window.location.origin + "/fc-control/overlay"); setNotice("OVERLAY URL COPIED"); }}>COPY OVERLAY URL</button>
-            <div className="muted" style={{ fontSize: 10, marginTop: 10 }}>Use the same computer and browser profile for the control panel and OBS. This MVP syncs through local browser storage.</div>
+            <div className="muted" style={{ fontSize: 10, marginTop: 10 }}>Add this URL as an OBS Browser Source. The control panel and OBS overlay sync through Supabase Realtime, including separate browser sessions.</div>
           </div>
           <div style={{ color: "#888891", fontSize: 10, letterSpacing: ".12em", padding: "0 4px" }}>● {notice}</div>
         </aside>
