@@ -56,10 +56,17 @@ export default function MyMatches(){
      supabase.from("tournament_matches").select("id,tournament_id,round_number,match_number,team_a,team_b,winner_team,status,score_a,score_b,cybershoke_url,map_name").in("tournament_id",tournamentIds).order("round_number").order("match_number")
     ]);
     if(active){
-     setTournaments((tourneys||[]) as Tournament[]);
+     // Completed tournaments remain in history and the database, but are hidden
+     // from the player's active tournament and match sections.
+     const activeTournaments=((tourneys||[]) as Tournament[]).filter(
+      tournament=>String(tournament.status||"").toUpperCase()!=="COMPLETED"
+     );
+     const activeTournamentIds=new Set(activeTournaments.map(tournament=>tournament.id));
+     setTournaments(activeTournaments);
      const teamMatches=((allMatches||[]) as Match[]).filter(match=>{
       const names=teamNamesByTournament.get(match.tournament_id);
-      return !!names && (names.has(match.team_a||"") || names.has(match.team_b||""));
+      return activeTournamentIds.has(match.tournament_id) &&
+       !!names && (names.has(match.team_a||"") || names.has(match.team_b||""));
      });
      setItems(teamMatches.map(match=>({...match,my_team:teamNamesByTournament.get(match.tournament_id)?.has(match.team_a||"")?match.team_a:match.team_b})));
     }
