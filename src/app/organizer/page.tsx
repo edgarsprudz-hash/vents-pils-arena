@@ -10,6 +10,12 @@ type Tournament = { id: string; title: string; game: string; status: string; eve
 type Match = { id: string; tournament_id: string; round_number: number; match_number: number; bracket_type: string; group_number: number | null; team_a: string | null; team_b: string | null; winner_team: string | null; score_a: number | null; score_b: number | null; next_match_id: string | null; next_slot: "A" | "B" | null; status: "SCHEDULED" | "LIVE" | "COMPLETED"; map_name: string | null; scheduled_at: string | null; cybershoke_url: string | null };
 type Scores = Record<string, { a: string; b: string }>;
 
+function toLocalDateTime(value: string | null) {
+  if (!value) return "";
+  const date = new Date(value);
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
+
 const words = {
   en: { eyebrow:"MATCH OPERATIONS", title:"ORGANIZER", sub:"Match control, live status and results.", tournaments:"TOURNAMENTS", matches:"MATCH CONTROL", all:"ALL MATCHES", scheduled:"UPCOMING", live:"LIVE NOW", completed:"FINISHED", noMatches:"No matches have been generated for this tournament yet.", choose:"Select a tournament to manage its matches.", setLive:"SET LIVE", setUpcoming:"SET UPCOMING", save:"SAVE RESULT", saving:"SAVING...", score:"SCORE", group:"GROUP", round:"ROUND", match:"MATCH", station:"STATION", refreshed:"Updated just now", logout:"SIGN OUT", denied:"ORGANIZER ACCESS ONLY", deniedText:"This account does not have permission to use the organizer app.", login:"SIGN IN", noTournaments:"No active tournaments are available.", error:"Something went wrong.", saved:"Match updated.", install:"Add to Home Screen", installText:"In Safari, tap Share and choose “Add to Home Screen” to install this app.", reload:"REFRESH", loading:"CHECKING ACCESS...", draw:"Group matches may end in a draw.", websiteOnly:"Tournament creation and bracket generation are available on the website only.", schedule:"MATCH DATE & TIME", saveSchedule:"SAVE SCHEDULE", scheduleSaved:"Match schedule updated.", roomLink:"CYBERSHOKE ROOM LINK", saveLink:"SAVE LINK", linkSaved:"Room link saved.", invalidLink:"Enter a valid http or https link." },
   ru: { eyebrow:"УПРАВЛЕНИЕ МАТЧАМИ", title:"ОРГАНИЗАТОР", sub:"Статусы матчей, LIVE и ввод результатов.", tournaments:"ТУРНИРЫ", matches:"УПРАВЛЕНИЕ МАТЧАМИ", all:"ВСЕ МАТЧИ", scheduled:"ОЖИДАЮТ", live:"СЕЙЧАС LIVE", completed:"ЗАВЕРШЕНЫ", noMatches:"В этом турнире пока нет сгенерированных матчей.", choose:"Выбери турнир для управления матчами.", setLive:"НАЧАТЬ LIVE", setUpcoming:"ВЕРНУТЬ В ОЖИДАНИЕ", save:"СОХРАНИТЬ РЕЗУЛЬТАТ", saving:"СОХРАНЕНИЕ...", score:"СЧЁТ", group:"ГРУППА", round:"РАУНД", match:"МАТЧ", station:"СТАНЦИЯ", refreshed:"Обновлено", logout:"ВЫЙТИ", denied:"ТОЛЬКО ДЛЯ ОРГАНИЗАТОРОВ", deniedText:"У этого аккаунта нет доступа к приложению организатора.", login:"ВОЙТИ", noTournaments:"Нет доступных активных турниров.", error:"Произошла ошибка.", saved:"Матч обновлён.", install:"Установить на экран Домой", installText:"В Safari нажми «Поделиться» и выбери «На экран Домой».", reload:"ОБНОВИТЬ", loading:"ПРОВЕРКА ДОСТУПА...", draw:"В группах допускается ничья.", websiteOnly:"Создание турниров и генерация сетки доступны только на сайте.", schedule:"ДАТА И ВРЕМЯ МАТЧА", saveSchedule:"СОХРАНИТЬ РАСПИСАНИЕ", scheduleSaved:"Расписание матча обновлено.", roomLink:"ССЫЛКА НА КОМНАТУ CYBERSHOKE", saveLink:"СОХРАНИТЬ ССЫЛКУ", linkSaved:"Ссылка на комнату сохранена.", invalidLink:"Введи корректную ссылку http или https." },
@@ -111,7 +117,7 @@ export default function OrganizerPage() {
 
   async function saveSchedule(match: Match) {
     if (busy) return;
-    const value = scheduleTimes[match.id] ?? (match.scheduled_at ? new Date(match.scheduled_at).toISOString().slice(0, 16) : "");
+    const value = scheduleTimes[match.id] ?? (match.scheduled_at ? toLocalDateTime(match.scheduled_at) : "");
     if (value && Number.isNaN(new Date(value).getTime())) { setMessage(t.error); return; }
     setBusy(match.id); setMessage("");
     try {
