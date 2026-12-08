@@ -71,6 +71,7 @@ export default function AccountPage() {
   const [friendCode, setFriendCode] = useState("");
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
+  const [emailTestBusy, setEmailTestBusy] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [avatarBusy, setAvatarBusy] = useState(false);
   const [editorOpen, setEditorOpen] = useState(false);
@@ -114,6 +115,27 @@ export default function AccountPage() {
     }
     void load();
   }, [router]);
+
+  async function sendTestEmail() {
+    if (!supabase || emailTestBusy) return;
+    setEmailTestBusy(true);
+    setMessage("");
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) throw new Error("Please sign in again.");
+      const response = await fetch("/api/email/test", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + session.access_token },
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.error || "Test email could not be sent.");
+      setMessage(ru ? "Тестовое письмо отправлено на " + email + ". Проверь входящие и спам." : lv ? "Testa e-pasts nosūtīts uz " + email + ". Pārbaudi iesūtni un mēstuļu mapi." : "Test email sent to " + email + ". Check inbox and spam.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Test email failed.");
+    } finally {
+      setEmailTestBusy(false);
+    }
+  }
 
   async function saveProfile() {
     if (!supabase) return;
@@ -260,7 +282,7 @@ export default function AccountPage() {
         </section>
         <section className="account-actions">
           <div><span className="account-kicker">{t.space}</span><h3>{t.ready}</h3><p>{t.spaceText}</p></div>
-          <div className="account-action-links"><Link href="/community">{ru ? "ДРУЗЬЯ И КОМАНДЫ" : lv ? "DRAUGI UN KOMANDAS" : "FRIENDS & TEAMS"} <span>↗</span></Link><Link href="/tournaments">{t.browse} <span>↗</span></Link>{profile?.role === "SUPER_ADMIN" && <Link href="/admin">{t.admin} <span>↗</span></Link>}<button type="button" onClick={logout}>{t.logout} <span>↗</span></button></div>
+          <div className="account-action-links"><Link href="/community">{ru ? "ДРУЗЬЯ И КОМАНДЫ" : lv ? "DRAUGI UN KOMANDAS" : "FRIENDS & TEAMS"} <span>↗</span></Link><Link href="/tournaments">{t.browse} <span>↗</span></Link>{profile?.role === "SUPER_ADMIN" && <Link href="/admin">{t.admin} <span>↗</span></Link>}{(profile?.role === "SUPER_ADMIN" || profile?.role === "ORGANIZER") && <button type="button" disabled={emailTestBusy} onClick={() => void sendTestEmail()}>{emailTestBusy ? (ru ? "ОТПРАВКА..." : lv ? "SŪTA..." : "SENDING...") : (ru ? "ТЕСТОВОЕ ПИСЬМО" : lv ? "TESTA E-PASTS" : "SEND TEST EMAIL")} <span>↗</span></button>}<button type="button" onClick={logout}>{t.logout} <span>↗</span></button></div>
         </section>
         <SteamLink steamId={profile?.steam_id} />
         <MyMatches />
