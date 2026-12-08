@@ -73,6 +73,23 @@ export async function POST(request: NextRequest) {
       if (!savedMatch) return NextResponse.json({ error: "Match not found. The room link was not saved." }, { status: 404 });
       return NextResponse.json({ success: true, matchId, cybershoke_url: savedMatch.cybershoke_url });
     }
+    if (body.action === "NOTIFY_ASSIGNMENT") {
+      const { data: match, error } = await access.db.from("tournament_matches")
+        .select("id,tournament_id,team_a,team_b").eq("id", matchId).maybeSingle();
+      if (error || !match) return NextResponse.json({ error: "Match not found." }, { status: 404 });
+      const requested = Array.isArray(body.teamNames) ? body.teamNames.filter((name: unknown): name is string => typeof name === "string") : [];
+      const assigned = requested.filter((name: string) => name === match.team_a || name === match.team_b);
+      if (!assigned.length) return NextResponse.json({ success: true, skipped: true });
+      const { data: tournament } = await access.db.from("tournaments").select("title").eq("id", match.tournament_id).maybeSingle();
+      await notifyTeamCaptains(
+        access.db, match.tournament_id, assigned,
+        "You have been assigned to a match: " + (tournament?.title || "VENTSPILS ARENA"),
+        "Match assignment confirmed",
+        "Your team has been assigned to a match in " + (tournament?.title || "the tournament") + ". Check your player account for match details.",
+        "Match " + match.id
+      ).catch(error => console.error("Match assignment email failed:", error));
+      return NextResponse.json({ success: true });
+    }
     if (body.action === "SAVE_SCHEDULE") {
       const scheduledAt = body.scheduledAt === null || body.scheduledAt === "" ? null : body.scheduledAt;
       if (scheduledAt !== null && (typeof scheduledAt !== "string" || Number.isNaN(Date.parse(scheduledAt)))) {
