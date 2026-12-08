@@ -129,7 +129,7 @@ export default function TournamentDetailsPage(){
       contact_name:isFC?fcName.trim():null,contact_surname:isFC?fcSurname.trim():null,contact_phone:isFC?fcPhone.trim():null,contact_email:isFC?fcEmail.trim():null,player_platform:null,selected_club:isFC?fcClub.trim():null,entry_fee:isFC?(item.entry_fee_online??5):null,payment_status:"UNPAID"
     });
     if(error){setMessage(error.code==="23505"?"Your account already has a registration for this tournament.":error.message);}
-    else{setRegistered(true);setShowForm(false);setMessage("Team registration submitted successfully.");await loadTeams(item.id);}
+    else{setRegistered(true);setShowForm(false);setMessage("Team registration submitted successfully.");await loadTeams(item.id);void fetch("/api/email/registration-confirmation",{method:"POST",headers:{Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({tournamentId:item.id})}).catch(error=>console.error("Registration email request failed:",error));}
     setBusy(false);
   }
   async function cancel(){
