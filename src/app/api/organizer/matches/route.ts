@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { notifyTeamCaptains } from "../../../lib/arena-email";
+import { notifyTeamCaptains } from "../../../../lib/arena-email";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
