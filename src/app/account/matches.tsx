@@ -7,7 +7,7 @@ import { supabase } from "../../lib/supabase";
 import styles from "./matches.module.css";
 
 type Tournament = { id:string; title:string; game:string; event_date:string|null; location:string; format:string; status:string };
-type Match = { my_team?:string|null; id:string; tournament_id:string; round_number:number; match_number:number; team_a:string|null; team_b:string|null; winner_team:string|null; status:string; score_a:number|null; score_b:number|null; cybershoke_url:string|null; map_name:string|null };
+type Match = { my_team?:string|null; id:string; tournament_id:string; round_number:number; match_number:number; bracket_type?:string; team_a:string|null; team_b:string|null; winner_team:string|null; status:string; score_a:number|null; score_b:number|null; cybershoke_url:string|null; map_name:string|null };
 type Registration = { tournament_id:string; user_id:string; team_name:string; status:string; roster:{nickname?:string;steam?:string}[]|null };
 
 function steamIdFrom(value:string){
@@ -27,6 +27,8 @@ export default function MyMatches(){
  };
  const [tournaments,setTournaments]=useState<Tournament[]>([]);
  const [items,setItems]=useState<Match[]>([]);
+ const [historyTournaments,setHistoryTournaments]=useState<Tournament[]>([]);
+ const [historyMatches,setHistoryMatches]=useState<Match[]>([]);
  const [busy,setBusy]=useState(true);
  useEffect(()=>{
   let active=true;
@@ -53,21 +55,24 @@ export default function MyMatches(){
    if(tournamentIds.length){
     const [{data:tourneys},{data:allMatches}] = await Promise.all([
      supabase.from("tournaments").select("id,title,game,event_date,location,format,status").in("id",tournamentIds).order("event_date",{ascending:true,nullsFirst:false}),
-     supabase.from("tournament_matches").select("id,tournament_id,round_number,match_number,team_a,team_b,winner_team,status,score_a,score_b,cybershoke_url,map_name").in("tournament_id",tournamentIds).order("round_number").order("match_number")
+     supabase.from("tournament_matches").select("id,tournament_id,round_number,match_number,bracket_type,team_a,team_b,winner_team,status,score_a,score_b,cybershoke_url,map_name").in("tournament_id",tournamentIds).order("round_number").order("match_number")
     ]);
     if(active){
      // Completed tournaments remain in history and the database, but are hidden
      // from the player's active tournament and match sections.
-     const activeTournaments=((tourneys||[]) as Tournament[]).filter(
-      tournament=>String(tournament.status||"").toUpperCase()!=="COMPLETED"
-     );
+     const allTournaments=(tourneys||[]) as Tournament[];
+     const completedTournaments=allTournaments.filter(tournament=>String(tournament.status||"").toUpperCase()==="COMPLETED");
+     const activeTournaments=allTournaments.filter(tournament=>String(tournament.status||"").toUpperCase()!=="COMPLETED");
+     const completedIds=new Set(completedTournaments.map(tournament=>tournament.id));
      const activeTournamentIds=new Set(activeTournaments.map(tournament=>tournament.id));
      setTournaments(activeTournaments);
-     const teamMatches=((allMatches||[]) as Match[]).filter(match=>{
+     setHistoryTournaments(completedTournaments);
+     const relevantMatches=((allMatches||[]) as Match[]).filter(match=>{
       const names=teamNamesByTournament.get(match.tournament_id);
-      return activeTournamentIds.has(match.tournament_id) &&
-       !!names && (names.has(match.team_a||"") || names.has(match.team_b||""));
+      return !!names && (names.has(match.team_a||"") || names.has(match.team_b||""));
      });
+     setHistoryMatches(relevantMatches.filter(match=>completedIds.has(match.tournament_id)).map(match=>({...match,my_team:teamNamesByTournament.get(match.tournament_id)?.has(match.team_a||"")?match.team_a:match.team_b})));
+     const teamMatches=relevantMatches.filter(match=>activeTournamentIds.has(match.tournament_id));
      setItems(teamMatches.map(match=>({...match,my_team:teamNamesByTournament.get(match.tournament_id)?.has(match.team_a||"")?match.team_a:match.team_b})));
     }
    }
@@ -95,6 +100,23 @@ export default function MyMatches(){
      <strong>{item.team_a||"TBD"} <i>{t.vs}</i> {item.team_b||"TBD"}</strong>
      <div className={styles.matchMeta}><span><i>{t.team}</i>{ownTeam}</span><span><i>{t.map}</i>{item.map_name||"—"}</span>{item.score_a!==null&&item.score_b!==null&&<span><i>{t.score}</i>{item.score_a} : {item.score_b}</span>}</div>
      {<Link className={styles.roomButton} href={"/account/matches/"+item.id}>{ru?"JOIN THE ROOM ↗":lv?"ATVĒRT SPĒLES TELPU ↗":"JOIN THE ROOM ↗"}</Link>}
+    </article>;
+   })}</div>}
+  </section>
+  <section className={styles.section}>
+   <div className={styles.kicker}>{t.area} <i/></div>
+   <div className={styles.headingRow}><h2>{ru?"ИСТОРИЯ":lv?"TURNĪRU":"TOURNAMENT"} <em>{ru?"ТУРНИРОВ":lv?"VĒSTURE":"HISTORY"}.</em></h2><span className={styles.count}>{historyTournaments.length.toString().padStart(2,"0")}</span></div>
+   {busy?<p className={styles.empty}>{t.loadingRegs}</p>:historyTournaments.length===0?<p className={styles.empty}>{ru?"Завершённые турниры появятся здесь после окончания соревнований.":lv?"Pabeigtie turnīri šeit parādīsies pēc sacensību beigām.":"Completed tournaments will appear here after the competition ends."}</p>:<div className={styles.grid}>{historyTournaments.map(tournament=>{
+    const played=historyMatches.filter(match=>match.tournament_id===tournament.id);
+    const completed=played.filter(match=>match.status==="COMPLETED");
+    const finalRound=Math.max(0,...played.filter(match=>match.bracket_type!=="GROUP").map(match=>match.round_number));
+    const finalMatch=played.find(match=>match.bracket_type!=="GROUP"&&match.round_number===finalRound&&match.status==="COMPLETED"&&match.winner_team);
+    const result=finalMatch?(finalMatch.winner_team===finalMatch.my_team?(ru?"ПОБЕДИТЕЛЬ ТУРНИРА":lv?"TURNĪRA UZVARĒTĀJS":"TOURNAMENT WINNER"):(ru?"ФИНАЛИСТ":lv?"FINĀLISTS":"FINALIST")):null;
+    return <article className={styles.card} key={tournament.id}>
+     <div className={styles.cardTop}><span>{tournament.game} / {tournament.format||"TOURNAMENT"}</span><b>{ru?"ЗАВЕРШЁН":lv?"PABEIGTS":"COMPLETED"}</b></div>
+     <h3>{tournament.title}</h3>
+     <div className={styles.meta}><span><i>{t.date}</i>{dateLabel(tournament.event_date)}</span><span><i>{ru?"МАТЧИ":lv?"SPĒLES":"MATCHES"}</i>{completed.length} / {played.length}</span></div>
+     <div className={styles.cardBottom}><span>{result||(ru?"УЧАСТИЕ ЗАВЕРШЕНО":lv?"DALĪBA PABEIGTA":"PARTICIPATION COMPLETED")}</span><Link href={"/tournaments/"+tournament.id}>{ru?"РЕЗУЛЬТАТЫ ↗":lv?"REZULTĀTI ↗":"VIEW RESULTS ↗"}</Link></div>
     </article>;
    })}</div>}
   </section>
