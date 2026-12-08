@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { notifyTeamCaptains } from "../../../../lib/arena-email";
+import { notifyTeamCaptains } from "../../../lib/arena-email";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -110,9 +110,9 @@ export async function POST(request: NextRequest) {
         .eq("id", match.next_match_id);
       if (nextError) return NextResponse.json({ error: "Result saved, but the next match could not be updated: " + nextError.message }, { status: 500 });
     }
-    if (status === "COMPLETED") {
+    if (status === "COMPLETED" && (match.status !== "COMPLETED" || match.score_a !== body.scoreA || match.score_b !== body.scoreB)) {
       const { data: tournament } = await access.db.from("tournaments").select("title").eq("id", match.tournament_id).maybeSingle();
-      void notifyTeamCaptains(
+      await notifyTeamCaptains(
         access.db,
         match.tournament_id,
         [match.team_a, match.team_b],
