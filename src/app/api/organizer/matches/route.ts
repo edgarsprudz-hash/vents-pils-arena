@@ -73,6 +73,33 @@ export async function POST(request: NextRequest) {
       if (!savedMatch) return NextResponse.json({ error: "Match not found. The room link was not saved." }, { status: 404 });
       return NextResponse.json({ success: true, matchId, cybershoke_url: savedMatch.cybershoke_url });
     }
+    if (body.action === "SAVE_SCHEDULE") {
+      const scheduledAt = body.scheduledAt === null || body.scheduledAt === "" ? null : body.scheduledAt;
+      if (scheduledAt !== null && (typeof scheduledAt !== "string" || Number.isNaN(Date.parse(scheduledAt)))) {
+        return NextResponse.json({ error: "Enter a valid match date and time." }, { status: 400 });
+      }
+      const { data: match, error: readError } = await access.db.from("tournament_matches")
+        .select("id,tournament_id,team_a,team_b,scheduled_at")
+        .eq("id", matchId).maybeSingle();
+      if (readError || !match) return NextResponse.json({ error: "Match not found." }, { status: 404 });
+      const normalized = scheduledAt ? new Date(scheduledAt).toISOString() : null;
+      const previous = match.scheduled_at ? new Date(match.scheduled_at).toISOString() : null;
+      if (normalized === previous) return NextResponse.json({ success: true, matchId, scheduled_at: previous, unchanged: true });
+      const { error } = await access.db.from("tournament_matches")
+        .update({ scheduled_at: normalized, updated_at: new Date().toISOString() }).eq("id", matchId);
+      if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+      if (match.team_a && match.team_b) {
+        const { data: tournament } = await access.db.from("tournaments").select("title").eq("id", match.tournament_id).maybeSingle();
+        await notifyTeamCaptains(
+          access.db, match.tournament_id, [match.team_a, match.team_b],
+          "Match schedule updated: " + (tournament?.title || "VENTSPILS ARENA"),
+          "Match schedule updated",
+          "The schedule for your match has changed.",
+          normalized ? new Date(normalized).toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Riga" }) : "The match time has not been set yet.",
+        ).catch(error => console.error("Match schedule email failed:", error));
+      }
+      return NextResponse.json({ success: true, matchId, scheduled_at: normalized });
+    }
     if (!["SCHEDULED", "LIVE", "COMPLETED"].includes(status)) {
       return NextResponse.json({ error: "Invalid match update." }, { status: 400 });
     }
