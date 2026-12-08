@@ -88,8 +88,8 @@ export default function LoginPage() {
       <label>{ru ? "Электронная почта" : lv ? "E-pasts" : "Email"}<input required type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} /></label>
       <label>{ru ? "Пароль" : lv ? "Parole" : "Password"}<input required type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} /></label>
       <button type="submit" disabled={busy}>{busy ? (ru ? "ВХОД..." : lv ? "PIESLĒDZAS..." : "SIGNING IN...") : (ru ? "ВОЙТИ" : lv ? "PIESLĒGTIES" : "SIGN IN")}</button>
-      <button type="button" className="profile-secondary-button" onClick={()=>{setForgotMode(true);setMessage("");}}>{ru ? "ЗАБЫЛИ ПАРОЛЬ?" : lv ? "AIZMIRSI PAROLI?" : "FORGOT PASSWORD?"}</button>\n    </form>}
+    </form>}
     {message && <p role="status">{message}</p>}
-    {!mfaChallenge && !forgotMode && <p>{ru ? "Ещё нет аккаунта?" : lv ? "Vēl nav konta?" : "New player?"} <Link href="/register">{ru ? "Создать аккаунт" : lv ? "Izveidot kontu" : "Create an account"}</Link></p>}
+    {!mfaChallenge && !forgotMode && <><p>{ru ? "Ещё нет аккаунта?" : lv ? "Vēl nav konta?" : "New player?"} <Link href="/register">{ru ? "Создать аккаунт" : lv ? "Izveidot kontu" : "Create an account"}</Link></p><p><a href="#" onClick={(event)=>{event.preventDefault();setForgotMode(true);setMessage("");}}>{ru ? "Забыли пароль?" : lv ? "Aizmirsi paroli?" : "Forgot password?"}</a></p></>}
   </main>;
 }
