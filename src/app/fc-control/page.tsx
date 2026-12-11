@@ -2,8 +2,8 @@
 import {useEffect,useMemo,useRef,useState,type CSSProperties} from "react";
 import {supabase} from "../../lib/supabase";
 type Scene="live"|"intro"|"replay"|"halftime"|"fulltime"|"starting"|"standings";
-type Match={home:string;away:string;homeScore:number;awayScore:number;clock:number;running:boolean;scene:Scene;tournament:string;round:string;lastEvent:string;updatedAt:number};
-const initial:Match={home:"PLAYER 1",away:"PLAYER 2",homeScore:0,awayScore:0,clock:0,running:false,scene:"live",tournament:"EA FC CUP VENTSPILS",round:"FINAL",lastEvent:"",updatedAt:Date.now()};
+type Match={home:string;away:string;homeScore:number;awayScore:number;clock:number;running:boolean;scene:Scene;tournament:string;round:string;lastEvent:string;redHomeCards:number;redAwayCards:number;updatedAt:number};
+const initial:Match={home:"PLAYER 1",away:"PLAYER 2",homeScore:0,awayScore:0,clock:0,running:false,scene:"live",tournament:"EA FC CUP VENTSPILS",round:"FINAL",lastEvent:"",redHomeCards:0,redAwayCards:0,updatedAt:Date.now()};
 const scenes:{id:Scene;label:string}[]=[{id:"starting",label:"STARTING SOON"},{id:"intro",label:"PLAYER INTRO"},{id:"live",label:"LIVE MATCH"},{id:"replay",label:"MATCH EVENT"},{id:"halftime",label:"HALF-TIME"},{id:"fulltime",label:"FULL TIME"},{id:"standings",label:"STANDINGS"}];
 const fmt=(n:number)=>`${Math.floor(n/60).toString().padStart(2,"0")}:${(n%60).toString().padStart(2,"0")}`;
 export default function FCControlPage(){
@@ -18,7 +18,7 @@ export default function FCControlPage(){
  useEffect(()=>{if(status==="CONNECTED"&&channel.current)channel.current.send({type:"broadcast",event:"match-state",payload:{state:{...m,updatedAt:Date.now()}}})},[m,status]);
  useEffect(()=>{if(!m.running)return;const id=window.setInterval(()=>setM(v=>({...v,clock:v.clock+1})),1000);return()=>window.clearInterval(id)},[m.running]);
  const update=(p:Partial<Match>)=>setM(v=>({...v,...p}));
- const event=(name:string,side?:"home"|"away",score=false)=>{setM(v=>({...v,homeScore:v.homeScore+(score&&side==="home"?1:0),awayScore:v.awayScore+(score&&side==="away"?1:0),lastEvent:`${name} · ${side==="home"?v.home:side==="away"?v.away:""} · ${fmt(v.clock)}`.replace(" ·  · "," · "),scene:"replay"}));setNotice(name+" SENT TO OVERLAY")};
+ const event=(name:string,side?:"home"|"away",score=false)=>{setM(v=>({...v,homeScore:v.homeScore+(score&&side==="home"?1:0),awayScore:v.awayScore+(score&&side==="away"?1:0),redHomeCards:v.redHomeCards+(name==="RED CARD"&&side==="home"?1:0),redAwayCards:v.redAwayCards+(name==="RED CARD"&&side==="away"?1:0),lastEvent:`${name} · ${side==="home"?v.home:side==="away"?v.away:""} · ${fmt(v.clock)}`.replace(" ·  · "," · "),scene:"replay"}));setNotice(name+" SENT TO OVERLAY")};
  const reset=()=>{if(confirm("Reset score, clock and match?")){setM({...initial,home:m.home,away:m.away,tournament:m.tournament,round:m.round});setNotice("MATCH RESET")}};
  const btn=(active=false):CSSProperties=>({background:active?"#54131f":"#17171c",border:"1px solid "+(active?"#ef233c":"#303038"),color:"#fff",borderRadius:8,padding:"12px 10px",fontSize:11,fontWeight:900,letterSpacing:".04em",cursor:"pointer"});
  const field:CSSProperties={width:"100%",background:"#0b0b0f",color:"#fff",border:"1px solid #303038",borderRadius:8,padding:12,marginTop:6};
