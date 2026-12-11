@@ -30,7 +30,11 @@ export default function FCOverlayPage() {
     const channel = client.channel("va-fc-control", { config: { broadcast: { self: false } } })
       .on("broadcast", { event: "match-state" }, ({ payload }) => {
         if (payload?.state) setM({ ...fallback, ...payload.state });
-      }).subscribe();
+      }).subscribe((status) => {
+        if (status === "SUBSCRIBED") {
+          void channel.send({ type: "broadcast", event: "request-state", payload: {} });
+        }
+      });
     return () => { void client.removeChannel(channel); };
   }, []);
   const [clock, setClock] = useState(m.clock);
