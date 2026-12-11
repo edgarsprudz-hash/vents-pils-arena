@@ -69,6 +69,11 @@ export default function FCOverlayPage() {
       body:has(.overlay-root) [aria-label="Language selector"],body:has(.overlay-root) .va-ai-root{display:none!important}
       *{box-sizing:border-box}
       .overlay-root{width:100vw;height:100vh;overflow:hidden;background:transparent;color:#fff;font-family:Arial,Helvetica,sans-serif;position:relative}
+      .scene-stage{position:absolute;inset:0;animation:sceneStageIn .62s cubic-bezier(.22,.75,.22,1) both}
+      .scene-stage:after{content:"";position:absolute;inset:0;z-index:30;pointer-events:none;background:linear-gradient(112deg,transparent 0%,transparent 38%,rgba(230,41,63,.12) 48%,rgba(255,255,255,.2) 50%,rgba(230,41,63,.12) 52%,transparent 62%,transparent 100%);transform:translateX(-110%);animation:sceneSweep .72s cubic-bezier(.55,.05,.25,1) both}
+      .scene-replay .scene-stage:after{background:linear-gradient(112deg,transparent 0%,transparent 43%,rgba(230,41,63,.18) 49%,rgba(255,255,255,.32) 50%,rgba(230,41,63,.18) 51%,transparent 57%,transparent 100%)}
+      @keyframes sceneStageIn{0%{opacity:.35;filter:blur(5px);transform:translateY(9px) scale(.995)}100%{opacity:1;filter:blur(0);transform:translateY(0) scale(1)}}
+      @keyframes sceneSweep{0%{transform:translateX(-110%);opacity:0}20%{opacity:1}100%{transform:translateX(110%);opacity:0}}
       .hud{position:absolute;top:34px;left:50%;transform:translateX(-50%);width:min(980px,92vw);filter:drop-shadow(0 10px 24px rgba(0,0,0,.4));animation:dropIn .55s cubic-bezier(.2,.8,.2,1) both}
       .scorebar{height:88px;display:grid;grid-template-columns:minmax(0,1fr) 190px minmax(0,1fr);align-items:stretch;background:rgba(8,10,14,.96);border:1px solid rgba(255,255,255,.16);border-top:4px solid #e6293f}
       .team{display:flex;align-items:center;gap:14px;padding:0 24px;min-width:0}
@@ -139,7 +144,7 @@ export default function FCOverlayPage() {
       @media(prefers-reduced-motion:reduce){.overlay-root *{animation-duration:.01ms!important;animation-iteration-count:1!important}}
     `}</style>
 
-    {scene === "live" && <>
+    <div key={scene} className="scene-stage">\n    {scene === "live" && <>
       <div className="hud">
         <div className="scorebar">
           <div className="team home"><div className="red-cards">{redCards(m.redHomeCards || 0)}</div><div className="team-name">{m.home}</div></div>
@@ -168,5 +173,5 @@ export default function FCOverlayPage() {
     {(scene === "halftime" || scene === "fulltime") && <section className="full-scene"><div className="scene-bg"/><div className="scene-panel"><div className="brandline">VENTSPILS ARENA</div><div className="break-title">{scene === "halftime" ? "HALF-TIME" : "FULL TIME"}</div><div className="break-score"><span>{m.home}</span><strong>{m.homeScore} <em>:</em> {m.awayScore}</strong><span>{m.away}</span></div><div className="scene-rule"/><div className="scene-subtitle">{m.tournament} · {m.round}</div></div></section>}
 
     {scene === "standings" && <section className="full-scene"><div className="scene-bg"/><div className="scene-panel"><div className="brandline">VENTSPILS ARENA · TOURNAMENT MODE</div><div className="break-title">TOURNAMENT<br/><span style={{color:"#e6293f"}}>UPDATE</span></div><div className="scene-subtitle">{m.tournament}</div><div className="standings-label">GROUPS · PLAYOFFS · FINAL</div></div></section>}
-  </main>;
+    </div>\n  </main>;
 }
