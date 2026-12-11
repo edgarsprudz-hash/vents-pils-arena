@@ -64,7 +64,7 @@ export default function FCOverlayPage() {
       .red-cards{display:flex;gap:4px;align-items:center}
       .red-card{display:block;width:9px;height:13px;background:#e6293f;border-radius:1px;box-shadow:0 0 8px #e6293f55}
       .meta{display:flex;justify-content:center;gap:9px;margin-top:8px;color:#e8e8eb;font-size:9px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;text-shadow:0 2px 6px #000}
-      .sponsors{position:absolute;right:32px;bottom:30px;width:220px;min-height:88px;display:flex;align-items:center;justify-content:center;background:rgba(9,11,14,.9);border:1px solid rgba(255,255,255,.2);border-right:3px solid #e6293f;padding:12px 16px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.32)}
+      .sponsors{position:fixed;right:32px;bottom:30px;z-index:20;width:220px;min-height:88px;display:flex;align-items:center;justify-content:center;background:rgba(9,11,14,.9);border:1px solid rgba(255,255,255,.2);border-right:3px solid #e6293f;padding:12px 16px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.32)}
       .sponsor{width:100%;display:flex;align-items:center;justify-content:center;color:#fff;text-align:center;animation:sponsorIn .6s cubic-bezier(.2,.8,.2,1) both}
       .sponsor-name{font-family:Georgia,serif;font-weight:900;font-size:17px;letter-spacing:.07em;line-height:1}
       .sponsor-name small{display:block;font-family:Arial,sans-serif;font-size:8px;font-style:italic;letter-spacing:.08em;margin-top:5px}
