@@ -18,7 +18,7 @@ const time = (s: number) => `${Math.floor(s / 60).toString().padStart(2, "0")}:$
 const redCards = (count: number) => Array.from({ length: Math.min(count, 5) }, (_, i) => <i key={i} className="red-card" />);
 
 export default function FCOverlayPage() {
-  const [m, setM] = useState<MatchState>(fallback);
+  const [m, setM] = useState<MatchState>(fallback);\n  const [sponsorIndex, setSponsorIndex] = useState(0);\n  useEffect(() => {\n    const id = window.setInterval(() => setSponsorIndex(v => (v + 1) % 3), 25000);\n    return () => window.clearInterval(id);\n  }, []);
   useEffect(() => {
     const client = supabase;
     if (!client) return;
@@ -72,7 +72,7 @@ export default function FCOverlayPage() {
       .scene-brand{font-size:13px;color:#e6293f;font-weight:900;letter-spacing:.28em}
       .scene-title{font-size:clamp(34px,5vw,62px);font-weight:900;letter-spacing:.04em;margin:18px 0}
       .scene-score{font-size:clamp(24px,3vw,40px);font-weight:900}
-      @media(max-width:620px){.hud{top:18px;width:96vw}.scorebar{height:66px;grid-template-columns:minmax(0,1fr) 104px minmax(0,1fr)}.team{padding:0 8px;gap:6px}.team-name{font-size:11px}.score{font-size:31px;gap:7px}.score .colon{font-size:22px}.clock{font-size:13px}.sponsor{min-width:0;padding:0 9px}.mancave{font-size:10px}.af{font-size:11px}.youth{font-size:8px}.sponsors{padding:6px 4px}.meta{font-size:7px}}
+      @media(max-width:620px){.sponsors{right:12px;bottom:14px;width:165px;min-height:68px;padding:9px 10px}.sponsor-name{font-size:13px}.af{font-size:16px}.youth{font-size:11px}.hud{top:18px;width:96vw}.scorebar{height:66px;grid-template-columns:minmax(0,1fr) 104px minmax(0,1fr)}.team{padding:0 8px;gap:6px}.team-name{font-size:11px}.score{font-size:31px;gap:7px}.score .colon{font-size:22px}.clock{font-size:13px}.sponsor{min-width:0;padding:0 9px}.mancave{font-size:10px}.af{font-size:11px}.youth{font-size:8px}.sponsors{padding:6px 4px}.meta{font-size:7px}}
     `}</style>
 
     {scene === "live" && <div className="hud">
@@ -89,10 +89,10 @@ export default function FCOverlayPage() {
       </div>
       <div className="time-row"><span className="live-tag">{m.running ? "LIVE" : "PAUSED"}</span><span className="clock">{time(clock)}</span></div>
       <div className="meta"><span>{m.tournament}</span><span>•</span><span>{m.round}</span></div>
-      <div className="sponsors" aria-label="Broadcast partners">
-        <div className="sponsor"><div className="mancave">THE MAN CAVE<small>BARBERSHOP · EST. MMXXI</small></div></div>
-        <div className="sponsor"><div className="af">Attīstības<br/>fabrika</div></div>
-        <div className="sponsor"><div className="youth"><b>VENTSPILS</b>JAUNIEŠU<br/>PORTĀLS</div></div>
+      <div className="sponsors" aria-label="Broadcast partner">
+        {sponsorIndex === 0 && <div key="mancave" className="sponsor"><div className="sponsor-name">THE MAN CAVE<small>BARBERSHOP · EST. MMXXI</small></div></div>}
+        {sponsorIndex === 1 && <div key="attistibas" className="sponsor"><div className="af">Attīstības<br/>fabrika</div></div>}
+        {sponsorIndex === 2 && <div key="youth" className="sponsor"><div className="youth"><b>VENTSPILS</b>JAUNIEŠU<br/>PORTĀLS</div></div>}
       </div>
     </div>}
 
