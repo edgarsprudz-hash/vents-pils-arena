@@ -34,6 +34,13 @@ const eventTeam = (event: string) => {
 export default function FCOverlayPage() {
   const [m, setM] = useState<MatchState>(fallback);
   const [sponsorIndex, setSponsorIndex] = useState(0);
+  const [eventVisible, setEventVisible] = useState(false);
+  useEffect(() => {
+    if (!m.lastEvent) return;
+    setEventVisible(true);
+    const id = window.setTimeout(() => setEventVisible(false), 4500);
+    return () => window.clearTimeout(id);
+  }, [m.lastEvent]);
   useEffect(() => {
     // During replay, rotate the three partners quickly; during live play keep the calmer interval.
     const id = window.setInterval(() => setSponsorIndex(v => (v + 1) % 3), m.scene === "replay" ? 3500 : 25000);
