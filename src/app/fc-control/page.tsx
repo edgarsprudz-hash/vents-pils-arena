@@ -12,7 +12,8 @@ export default function FCControlPage(){
  useEffect(()=>{try{const s=localStorage.getItem("va-fc-control-state-v1");if(s)setM({...initial,...JSON.parse(s)})}catch{}},[]);
  useEffect(()=>{try{localStorage.setItem("va-fc-control-state-v1",JSON.stringify(m))}catch{}},[m]);
  useEffect(()=>{const client=supabase;if(!client){setStatus("SUPABASE NOT CONFIGURED");setNotice("REALTIME UNAVAILABLE");return}
- const ch=client.channel("va-fc-control",{config:{broadcast:{self:false}}}).on("broadcast",{event:"match-state"},({payload})=>{if(payload?.state)setM({...initial,...payload.state})});
+ const ch=client.channel("va-fc-control",{config:{broadcast:{self:false}}}).on("broadcast",{event:"match-state"},({payload})=>{if(payload?.state)setM({...initial,...payload.state})})
+ .on("broadcast",{event:"request-state"},()=>{ch.send({type:"broadcast",event:"match-state",payload:{state:latest.current}})});
  channel.current=ch;ch.subscribe((s)=>{if(s==="SUBSCRIBED"){setStatus("CONNECTED");setNotice("REALTIME SYNC ACTIVE");ch.send({type:"broadcast",event:"match-state",payload:{state:latest.current}})}else if(s==="CHANNEL_ERROR"||s==="TIMED_OUT"){setStatus("CONNECTION ERROR");setNotice("CHECK SUPABASE REALTIME")}});
  return()=>{channel.current=null;void client.removeChannel(ch)}},[]);
  useEffect(()=>{if(status==="CONNECTED"&&channel.current)channel.current.send({type:"broadcast",event:"match-state",payload:{state:{...m,updatedAt:Date.now()}}})},[m,status]);
