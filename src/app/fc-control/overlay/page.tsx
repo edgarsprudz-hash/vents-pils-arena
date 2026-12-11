@@ -98,7 +98,7 @@ export default function FCOverlayPage() {
       </div>
       <div className="time-row"><span className="live-tag">{m.running ? "LIVE" : "PAUSED"}</span><span className="clock">{time(clock)}</span></div>
       <div className="meta"><span>{m.tournament}</span><span>•</span><span>{m.round}</span></div>
-    </div>
+    </div>}
     {scene === "live" && <div className="sponsors" aria-label="Broadcast partner">
         {sponsorIndex === 0 && <div key="mancave" className="sponsor"><div className="sponsor-name">THE MAN CAVE<small>BARBERSHOP · EST. MMXXI</small></div></div>}
         {sponsorIndex === 1 && <div key="attistibas" className="sponsor"><div className="af">Attīstības<br/>fabrika</div></div>}
