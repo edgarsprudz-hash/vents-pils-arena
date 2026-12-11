@@ -4,7 +4,7 @@ import {supabase} from "../../lib/supabase";
 type Scene="live"|"intro"|"replay"|"halftime"|"fulltime"|"starting"|"standings";
 type Match={home:string;away:string;homeScore:number;awayScore:number;clock:number;running:boolean;scene:Scene;tournament:string;round:string;lastEvent:string;redHomeCards:number;redAwayCards:number;updatedAt:number};
 const initial:Match={home:"PLAYER 1",away:"PLAYER 2",homeScore:0,awayScore:0,clock:0,running:false,scene:"live",tournament:"EA FC CUP VENTSPILS",round:"FINAL",lastEvent:"",redHomeCards:0,redAwayCards:0,updatedAt:Date.now()};
-const scenes:{id:Scene;label:string}[]=[{id:"starting",label:"STARTING SOON"},{id:"intro",label:"PLAYER INTRO"},{id:"live",label:"LIVE MATCH"},{id:"replay",label:"MATCH EVENT"},{id:"halftime",label:"HALF-TIME"},{id:"fulltime",label:"FULL TIME"},{id:"standings",label:"STANDINGS"}];
+const scenes:{id:Scene;label:string}[]=[{id:"starting",label:"STARTING SOON"},{id:"intro",label:"PLAYER INTRO"},{id:"live",label:"LIVE MATCH"},{id:"replay",label:"REPLAY"},{id:"halftime",label:"HALF-TIME"},{id:"fulltime",label:"FULL TIME"},{id:"standings",label:"STANDINGS"}];
 const fmt=(n:number)=>`${Math.floor(n/60).toString().padStart(2,"0")}:${(n%60).toString().padStart(2,"0")}`;
 export default function FCControlPage(){
  const [m,setM]=useState<Match>(initial),[status,setStatus]=useState("CONNECTING"),[notice,setNotice]=useState("INITIALIZING");
