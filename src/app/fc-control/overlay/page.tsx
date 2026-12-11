@@ -16,6 +16,20 @@ const fallback: MatchState = {
 };
 const time = (s: number) => `${Math.floor(s / 60).toString().padStart(2, "0")}:${(s % 60).toString().padStart(2, "0")}`;
 const redCards = (count: number) => Array.from({ length: Math.min(count, 5) }, (_, i) => <i key={i} className="red-card" />);
+const eventTitle = (event: string) => {
+  const value = event.toUpperCase();
+  if (value.includes("OWN GOAL")) return "OWN GOAL";
+  if (value.includes("GOAL")) return "GOAL!";
+  if (value.includes("RED CARD")) return "RED CARD";
+  if (value.includes("YELLOW CARD")) return "YELLOW CARD";
+  if (value.includes("PENALTY")) return "PENALTY";
+  if (value.includes("SUBSTITUTION")) return "SUBSTITUTION";
+  return "MATCH MOMENT";
+};
+const eventTeam = (event: string) => {
+  const parts = event.split(" · ");
+  return parts.length > 1 ? parts[1] : "";
+};
 
 export default function FCOverlayPage() {
   const [m, setM] = useState<MatchState>(fallback);
@@ -44,73 +58,99 @@ export default function FCOverlayPage() {
     const id = window.setInterval(() => setClock(v => v + 1), 1000);
     return () => window.clearInterval(id);
   }, [m.clock, m.running]);
-  const scene = m.scene;
 
-  return <main className="overlay-root">
+  const scene = m.scene;
+  const title = eventTitle(m.lastEvent);
+  const team = eventTeam(m.lastEvent);
+
+  return <main className={`overlay-root scene-${scene}`}>
     <style>{`
-      body:has(.overlay-root) [aria-label="Language selector"],body:has(.overlay-root) .va-ai-root{display:none!important}*{box-sizing:border-box}
+      body:has(.overlay-root) [aria-label="Language selector"],body:has(.overlay-root) .va-ai-root{display:none!important}
+      *{box-sizing:border-box}
       .overlay-root{width:100vw;height:100vh;overflow:hidden;background:transparent;color:#fff;font-family:Arial,Helvetica,sans-serif;position:relative}
-      .hud{position:absolute;top:34px;left:50%;transform:translateX(-50%);width:min(920px,92vw);filter:drop-shadow(0 10px 24px rgba(0,0,0,.32));animation:enter .35s ease-out}
-      .scorebar{height:82px;display:grid;grid-template-columns:minmax(0,1fr) 176px minmax(0,1fr);align-items:stretch;background:rgba(10,12,16,.96);border:1px solid rgba(255,255,255,.13);border-top:3px solid #e6293f}
+      .hud{position:absolute;top:34px;left:50%;transform:translateX(-50%);width:min(980px,92vw);filter:drop-shadow(0 10px 24px rgba(0,0,0,.4));animation:dropIn .55s cubic-bezier(.2,.8,.2,1) both}
+      .scorebar{height:88px;display:grid;grid-template-columns:minmax(0,1fr) 190px minmax(0,1fr);align-items:stretch;background:rgba(8,10,14,.96);border:1px solid rgba(255,255,255,.16);border-top:4px solid #e6293f}
       .team{display:flex;align-items:center;gap:14px;padding:0 24px;min-width:0}
-      .team.home{justify-content:flex-end;text-align:right}
-      .team.away{justify-content:flex-start;text-align:left}
-      .team-name{font-size:clamp(14px,1.7vw,21px);font-weight:900;letter-spacing:.055em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-      .score{display:flex;align-items:center;justify-content:center;gap:13px;background:#171a20;border-left:1px solid #ffffff16;border-right:1px solid #ffffff16;font-size:42px;font-weight:900;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+      .team.home{justify-content:flex-end;text-align:right}.team.away{justify-content:flex-start;text-align:left}
+      .team-name{font-size:clamp(14px,1.8vw,22px);font-weight:900;letter-spacing:.055em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .score{display:flex;align-items:center;justify-content:center;gap:14px;background:#171a20;border-left:1px solid #ffffff20;border-right:1px solid #ffffff20;font-size:46px;font-weight:900;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
       .score .colon{font-size:30px;color:#e6293f;transform:translateY(-2px)}
-      .time-row{display:flex;justify-content:center;align-items:center;gap:9px;margin-top:7px}
-      .clock{background:#e6293f;color:#fff;padding:6px 13px;font-size:16px;font-weight:900;letter-spacing:.08em;font-variant-numeric:tabular-nums;min-width:76px;text-align:center}
-      .live-tag{font-size:9px;font-weight:900;letter-spacing:.2em;color:#fff;background:#15191f;padding:7px 10px;border:1px solid #ffffff24}
-      .red-cards{display:flex;gap:4px;align-items:center}
-      .red-card{display:block;width:9px;height:13px;background:#e6293f;border-radius:1px;box-shadow:0 0 8px #e6293f55}
-      .meta{display:flex;justify-content:center;gap:9px;margin-top:8px;color:#e8e8eb;font-size:9px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;text-shadow:0 2px 6px #000}
-      .sponsors{position:fixed;right:32px;bottom:30px;z-index:20;width:220px;min-height:88px;display:flex;align-items:center;justify-content:center;background:rgba(9,11,14,.9);border:1px solid rgba(255,255,255,.2);border-right:3px solid #e6293f;padding:12px 16px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.32)}
-      .sponsor{width:100%;display:flex;align-items:center;justify-content:center;color:#fff;text-align:center;animation:sponsorIn .6s cubic-bezier(.2,.8,.2,1) both}
-      .sponsor-name{font-family:Georgia,serif;font-weight:900;font-size:17px;letter-spacing:.07em;line-height:1}
+      .time-row{display:flex;justify-content:center;align-items:center;gap:9px;margin-top:8px}
+      .clock{background:#e6293f;color:#fff;padding:7px 14px;font-size:16px;font-weight:900;letter-spacing:.08em;font-variant-numeric:tabular-nums;min-width:78px;text-align:center}
+      .live-tag{font-size:9px;font-weight:900;letter-spacing:.2em;color:#fff;background:#15191f;padding:8px 11px;border:1px solid #ffffff24}
+      .red-cards{display:flex;gap:4px;align-items:center}.red-card{display:block;width:9px;height:13px;background:#e6293f;border-radius:1px;box-shadow:0 0 8px #e6293f66}
+      .meta{display:flex;justify-content:center;gap:9px;margin-top:9px;color:#eee;font-size:10px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;text-shadow:0 2px 6px #000}
+      .sponsors{position:absolute;right:34px;bottom:30px;z-index:20;width:235px;min-height:88px;display:flex;align-items:center;justify-content:center;background:rgba(9,11,14,.92);border:1px solid rgba(255,255,255,.2);border-right:4px solid #e6293f;padding:12px 16px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.4)}
+      .sponsor{width:100%;display:flex;align-items:center;justify-content:center;color:#fff;text-align:center;animation:sponsorIn .65s cubic-bezier(.2,.8,.2,1) both}
+      .sponsor-name{font-family:Georgia,serif;font-weight:900;font-size:18px;letter-spacing:.07em;line-height:1}
       .sponsor-name small{display:block;font-family:Arial,sans-serif;font-size:8px;font-style:italic;letter-spacing:.08em;margin-top:5px}
-      .af{font-size:20px;font-weight:800;color:#f04a36;letter-spacing:-.04em;line-height:1}
-      .af:before{content:"";display:inline-block;width:13px;height:13px;border-top:2px solid #f04a36;border-right:2px solid #f04a36;transform:rotate(45deg);margin-right:8px}
-      .youth{font-size:14px;font-weight:900;letter-spacing:.08em;line-height:1.15}
-      .youth b{display:block;font-size:9px;color:#f1b58b;letter-spacing:.16em;margin-bottom:3px}
-      @keyframes sponsorIn{from{opacity:0;transform:translateX(22px);filter:blur(3px)}to{opacity:1;transform:translateX(0);filter:blur(0)}}
-      @keyframes enter{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
-      @keyframes flash{0%{opacity:0;transform:scale(1.05)}18%{opacity:1;transform:scale(1)}78%{opacity:1}100%{opacity:0}}
-      @keyframes sweep{0%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
-      .full-scene{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:rgba(6,8,11,.92)}
-      .scene-box{padding:34px 6vw;background:#11151b;border-top:3px solid #e6293f;box-shadow:0 20px 70px #0008}
-      .scene-brand{font-size:13px;color:#e6293f;font-weight:900;letter-spacing:.28em}
-      .scene-title{font-size:clamp(34px,5vw,62px);font-weight:900;letter-spacing:.04em;margin:18px 0}
-      .scene-score{font-size:clamp(24px,3vw,40px);font-weight:900}
-      @media(max-width:620px){.sponsors{right:12px;bottom:14px;width:165px;min-height:68px;padding:9px 10px}.sponsor-name{font-size:13px}.af{font-size:16px}.youth{font-size:11px}.hud{top:18px;width:96vw}.scorebar{height:66px;grid-template-columns:minmax(0,1fr) 104px minmax(0,1fr)}.team{padding:0 8px;gap:6px}.team-name{font-size:11px}.score{font-size:31px;gap:7px}.score .colon{font-size:22px}.clock{font-size:13px}.sponsor{min-width:0;padding:0 9px}.mancave{font-size:10px}.af{font-size:11px}.youth{font-size:8px}.sponsors{padding:6px 4px}.meta{font-size:7px}}
+      .af{font-size:21px;font-weight:800;color:#ff604c;letter-spacing:-.04em;line-height:1}
+      .af:before{content:"";display:inline-block;width:13px;height:13px;border-top:2px solid #ff604c;border-right:2px solid #ff604c;transform:rotate(45deg);margin-right:8px}
+      .youth{font-size:15px;font-weight:900;letter-spacing:.08em;line-height:1.15}.youth b{display:block;font-size:9px;color:#f1b58b;letter-spacing:.16em;margin-bottom:3px}
+      .full-scene{position:absolute;inset:0;display:grid;place-items:center;text-align:center;overflow:hidden;background:#080a0e}
+      .scene-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(151,8,34,.45),transparent 58%),linear-gradient(115deg,#07090d 0%,#151019 48%,#07090d 100%)}
+      .scene-bg:before,.scene-bg:after{content:"";position:absolute;top:-30%;height:160%;width:18%;background:linear-gradient(90deg,transparent,rgba(235,35,62,.13),transparent);transform:rotate(24deg);animation:lightSweep 5s ease-in-out infinite}
+      .scene-bg:before{left:12%}.scene-bg:after{right:12%;animation-delay:1.4s}
+      .scene-content{position:relative;z-index:2;width:min(1500px,92vw);padding:50px 5vw;animation:sceneIn .7s cubic-bezier(.16,1,.3,1) both}
+      .brandline{display:flex;align-items:center;justify-content:center;gap:15px;color:#f0445b;font-size:13px;font-weight:900;letter-spacing:.34em;text-transform:uppercase}
+      .brandline:before,.brandline:after{content:"";height:1px;width:min(12vw,140px);background:linear-gradient(90deg,transparent,#e6293f)}
+      .brandline:after{transform:rotate(180deg)}
+      .scene-title{font-size:clamp(54px,9vw,132px);font-weight:1000;line-height:.92;letter-spacing:-.055em;text-transform:uppercase;margin:26px 0 22px;text-shadow:0 12px 45px #000b}
+      .scene-subtitle{font-size:clamp(13px,1.6vw,20px);font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:#c7c7ce}
+      .scene-rule{height:4px;width:min(560px,65vw);margin:30px auto;background:linear-gradient(90deg,transparent,#e6293f,#fff,#e6293f,transparent);box-shadow:0 0 22px #e6293f88}
+      .versus{display:flex;align-items:center;justify-content:center;gap:clamp(20px,5vw,90px);margin:38px auto 28px}
+      .versus-team{max-width:38vw;font-size:clamp(26px,4.6vw,68px);font-weight:1000;letter-spacing:-.035em;text-transform:uppercase;overflow-wrap:anywhere}
+      .versus-mark{font-size:clamp(22px,3vw,42px);font-weight:1000;color:#e6293f;font-style:italic}
+      .event-kicker{font-size:13px;font-weight:900;letter-spacing:.34em;color:#f2a1ab;text-transform:uppercase}
+      .event-title{font-size:clamp(72px,14vw,190px);line-height:.86;font-weight:1000;letter-spacing:-.065em;text-transform:uppercase;margin:22px 0;text-shadow:0 8px 55px #000c;animation:eventPop .65s cubic-bezier(.16,1,.3,1) both}
+      .event-title.goal{color:#fff;text-shadow:0 0 24px #e6293f88,0 12px 60px #000}
+      .event-title.card{color:#ff465d}
+      .event-team{font-size:clamp(20px,3vw,38px);font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+      .event-score{display:inline-flex;align-items:center;gap:22px;margin-top:34px;padding:15px 34px;background:rgba(5,7,10,.72);border:1px solid #ffffff28;border-bottom:3px solid #e6293f;font-size:clamp(32px,5vw,62px);font-weight:1000;font-variant-numeric:tabular-nums}
+      .event-score span:nth-child(2){color:#e6293f}
+      .event-footer{margin-top:24px;color:#a9a9b2;font-size:11px;font-weight:800;letter-spacing:.25em;text-transform:uppercase}
+      .event-flash{position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 28%,rgba(255,255,255,.16) 49%,rgba(230,41,63,.32) 51%,transparent 72%);transform:translateX(-120%);animation:flashSweep 1.1s .1s ease-out both}
+      .scene-panel{position:relative;z-index:2;width:min(1100px,90vw);padding:42px 5vw;background:linear-gradient(135deg,rgba(18,21,28,.96),rgba(8,10,14,.94));border:1px solid #ffffff24;border-top:4px solid #e6293f;box-shadow:0 30px 100px #0009;animation:sceneIn .7s cubic-bezier(.16,1,.3,1) both}
+      .break-title{font-size:clamp(58px,9vw,118px);font-weight:1000;letter-spacing:-.06em;line-height:.95;margin:22px 0}
+      .break-score{display:flex;align-items:center;justify-content:center;gap:22px;font-size:clamp(24px,4vw,48px);font-weight:900;margin-top:25px;flex-wrap:wrap}
+      .break-score strong{font-size:1.45em;color:#fff}
+      .break-score em{font-style:normal;color:#e6293f}
+      .standings-label{display:inline-block;margin-top:18px;padding:11px 22px;border:1px solid #e6293f;color:#fff;font-size:14px;font-weight:900;letter-spacing:.22em}
+      @keyframes dropIn{from{opacity:0;transform:translate(-50%,-20px)}to{opacity:1;transform:translate(-50%,0)}}
+      @keyframes sponsorIn{from{opacity:0;transform:translateX(24px);filter:blur(4px)}to{opacity:1;transform:translateX(0);filter:blur(0)}}
+      @keyframes sceneIn{from{opacity:0;transform:translateY(28px) scale(.97);filter:blur(7px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+      @keyframes eventPop{0%{opacity:0;transform:scale(.72) translateY(28px);filter:blur(8px)}70%{transform:scale(1.035)}100%{opacity:1;transform:scale(1);filter:blur(0)}}
+      @keyframes lightSweep{0%,100%{opacity:.3;transform:translateX(-20px) rotate(24deg)}50%{opacity:1;transform:translateX(35px) rotate(24deg)}}
+      @keyframes flashSweep{0%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+      @media(max-width:700px){.hud{top:18px;width:96vw}.scorebar{height:66px;grid-template-columns:minmax(0,1fr) 104px minmax(0,1fr)}.team{padding:0 8px;gap:6px}.team-name{font-size:11px}.score{font-size:31px;gap:7px}.score .colon{font-size:22px}.clock{font-size:13px}.meta{font-size:7px}.sponsors{right:12px;bottom:14px;width:165px;min-height:68px;padding:8px}.sponsor-name{font-size:13px}.af{font-size:15px}.youth{font-size:10px}.scene-content{padding:28px 4vw}.versus{gap:14px}.versus-team{font-size:clamp(19px,5vw,32px)}.event-title{font-size:clamp(58px,16vw,100px)}.scene-panel{padding:30px 5vw}.break-score{gap:10px}}
+      @media(prefers-reduced-motion:reduce){.overlay-root *{animation-duration:.01ms!important;animation-iteration-count:1!important}}
     `}</style>
 
-    {scene === "live" && <div className="hud">
-      <div className="scorebar">
-        <div className="team home">
-          <div className="red-cards">{redCards(m.redHomeCards || 0)}</div>
-          <div className="team-name">{m.home}</div>
+    {scene === "live" && <>
+      <div className="hud">
+        <div className="scorebar">
+          <div className="team home"><div className="red-cards">{redCards(m.redHomeCards || 0)}</div><div className="team-name">{m.home}</div></div>
+          <div className="score"><span>{m.homeScore}</span><span className="colon">:</span><span>{m.awayScore}</span></div>
+          <div className="team away"><div className="team-name">{m.away}</div><div className="red-cards">{redCards(m.redAwayCards || 0)}</div></div>
         </div>
-        <div className="score"><span>{m.homeScore}</span><span className="colon">:</span><span>{m.awayScore}</span></div>
-        <div className="team away">
-          <div className="team-name">{m.away}</div>
-          <div className="red-cards">{redCards(m.redAwayCards || 0)}</div>
-        </div>
+        <div className="time-row"><span className="live-tag">{m.running ? "LIVE" : "PAUSED"}</span><span className="clock">{time(clock)}</span></div>
+        <div className="meta"><span>{m.tournament}</span><span>•</span><span>{m.round}</span></div>
       </div>
-      <div className="time-row"><span className="live-tag">{m.running ? "LIVE" : "PAUSED"}</span><span className="clock">{time(clock)}</span></div>
-      <div className="meta"><span>{m.tournament}</span><span>•</span><span>{m.round}</span></div>
-    </div>}
-    {scene === "live" && <div className="sponsors" aria-label="Broadcast partner">
+      <div className="sponsors" aria-label="Broadcast partner">
         {sponsorIndex === 0 && <div key="mancave" className="sponsor"><div className="sponsor-name">THE MAN CAVE<small>BARBERSHOP · EST. MMXXI</small></div></div>}
         {sponsorIndex === 1 && <div key="attistibas" className="sponsor"><div className="af">Attīstības<br/>fabrika</div></div>}
         {sponsorIndex === 2 && <div key="youth" className="sponsor"><div className="youth"><b>VENTSPILS</b>JAUNIEŠU<br/>PORTĀLS</div></div>}
-    </div>}
+      </div>
+    </>}
 
-    {scene === "intro" && <div className="full-scene" style={{background:"linear-gradient(115deg,rgba(5,7,10,.97),rgba(92,10,24,.88),rgba(5,7,10,.97))"}}><div><div className="scene-brand">VENTSPILS ARENA PRESENTS</div><div className="scene-title">{m.home}<span style={{color:"#e6293f",padding:"0 24px"}}>VS</span>{m.away}</div><div style={{letterSpacing:".2em",fontSize:12,fontWeight:800}}>{m.tournament} · {m.round}</div></div></div>}
-    {scene === "replay" && <div className="full-scene" style={{background:"transparent",pointerEvents:"none"}}><div style={{position:"absolute",inset:0,background:"linear-gradient(110deg,transparent,rgba(190,0,30,.78),transparent)",animation:"sweep .65s ease-out"}}/><div style={{position:"relative",background:"#e6293f",padding:"16px 70px",fontSize:clampFont(),fontWeight:900,letterSpacing:".12em",animation:"flash 2.2s ease-out forwards"}}>MATCH EVENT</div><div style={{position:"absolute",bottom:65,left:70,fontSize:18,fontWeight:900,textShadow:"0 2px 8px #000"}}>{m.lastEvent || "VENTSPILS ARENA · MATCH EVENT"}</div></div>}
-    {(scene === "halftime" || scene === "fulltime") && <div className="full-scene"><div className="scene-box"><div className="scene-brand">VENTSPILS ARENA</div><div className="scene-title">{scene === "halftime" ? "HALF-TIME" : "FULL TIME"}</div><div className="scene-score">{m.home} <span style={{color:"#e6293f"}}>{m.homeScore} : {m.awayScore}</span> {m.away}</div></div></div>}
-    {scene === "starting" && <div className="full-scene" style={{background:"radial-gradient(ellipse at center,rgba(145,0,25,.5),rgba(5,7,10,.98) 70%)"}}><div><div className="scene-brand">VENTSPILS ARENA</div><div className="scene-title">STARTING SOON</div><div style={{letterSpacing:".2em",fontSize:12}}>{m.tournament}</div></div></div>}
-    {scene === "standings" && <div className="full-scene"><div className="scene-box"><div className="scene-brand">VENTSPILS ARENA</div><div className="scene-title">TOURNAMENT STANDINGS</div><div>{m.tournament}</div></div></div>}
+    {scene === "starting" && <section className="full-scene"><div className="scene-bg"/><div className="scene-content"><div className="brandline">VENTSPILS ARENA BROADCAST</div><div className="scene-title">WE ARE<br/><span style={{color:"#e6293f"}}>STARTING</span></div><div className="scene-subtitle">{m.tournament} · {m.round}</div><div className="scene-rule"/><div className="scene-subtitle">THE MATCH BEGINS SOON</div></div></section>}
+
+    {scene === "intro" && <section className="full-scene"><div className="scene-bg"/><div className="scene-content"><div className="brandline">THE MATCHUP</div><div className="scene-subtitle" style={{marginTop:30}}>{m.tournament} · {m.round}</div><div className="versus"><div className="versus-team">{m.home}</div><div className="versus-mark">VS</div><div className="versus-team">{m.away}</div></div><div className="scene-rule"/><div className="scene-subtitle">VENTSPILS ARENA · EA SPORTS FC 26</div></div></section>}
+
+    {scene === "replay" && <section className="full-scene"><div className="scene-bg"/><div className="event-flash"/><div className="scene-content"><div className="event-kicker">VENTSPILS ARENA · MATCH HIGHLIGHT</div><div className={`event-title ${title.includes("CARD") ? "card" : title.includes("GOAL") ? "goal" : ""}`}>{title}</div><div className="event-team">{team || m.home + " vs " + m.away}</div><div className="event-score"><span>{m.homeScore}</span><span>:</span><span>{m.awayScore}</span></div><div className="event-footer">{m.lastEvent || "LIVE MATCH EVENT"} · {time(clock)}</div></div></section>}
+
+    {(scene === "halftime" || scene === "fulltime") && <section className="full-scene"><div className="scene-bg"/><div className="scene-panel"><div className="brandline">VENTSPILS ARENA</div><div className="break-title">{scene === "halftime" ? "HALF-TIME" : "FULL TIME"}</div><div className="break-score"><span>{m.home}</span><strong>{m.homeScore} <em>:</em> {m.awayScore}</strong><span>{m.away}</span></div><div className="scene-rule"/><div className="scene-subtitle">{m.tournament} · {m.round}</div></div></section>}
+
+    {scene === "standings" && <section className="full-scene"><div className="scene-bg"/><div className="scene-panel"><div className="brandline">VENTSPILS ARENA · TOURNAMENT MODE</div><div className="break-title">TOURNAMENT<br/><span style={{color:"#e6293f"}}>UPDATE</span></div><div className="scene-subtitle">{m.tournament}</div><div className="standings-label">GROUPS · PLAYOFFS · FINAL</div></div></section>}
   </main>;
 }
-
-function clampFont() { return "clamp(28px,4vw,48px)"; }
