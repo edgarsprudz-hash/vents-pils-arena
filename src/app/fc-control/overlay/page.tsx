@@ -38,7 +38,7 @@ export default function FCOverlayPage() {
   useEffect(() => {
     if (!m.lastEvent) return;
     setEventVisible(true);
-    const id = window.setTimeout(() => setEventVisible(false), 4500);
+    const id = window.setTimeout(() => setEventVisible(false), 2800);
     return () => window.clearTimeout(id);
   }, [m.lastEvent]);
   useEffect(() => {
