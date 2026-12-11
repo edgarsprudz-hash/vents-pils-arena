@@ -18,7 +18,12 @@ const time = (s: number) => `${Math.floor(s / 60).toString().padStart(2, "0")}:$
 const redCards = (count: number) => Array.from({ length: Math.min(count, 5) }, (_, i) => <i key={i} className="red-card" />);
 
 export default function FCOverlayPage() {
-  const [m, setM] = useState<MatchState>(fallback);\n  const [sponsorIndex, setSponsorIndex] = useState(0);\n  useEffect(() => {\n    const id = window.setInterval(() => setSponsorIndex(v => (v + 1) % 3), 25000);\n    return () => window.clearInterval(id);\n  }, []);
+  const [m, setM] = useState<MatchState>(fallback);
+  const [sponsorIndex, setSponsorIndex] = useState(0);
+  useEffect(() => {
+    const id = window.setInterval(() => setSponsorIndex(v => (v + 1) % 3), 25000);
+    return () => window.clearInterval(id);
+  }, []);
   useEffect(() => {
     const client = supabase;
     if (!client) return;
