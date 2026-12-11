@@ -98,11 +98,11 @@ export default function FCOverlayPage() {
       </div>
       <div className="time-row"><span className="live-tag">{m.running ? "LIVE" : "PAUSED"}</span><span className="clock">{time(clock)}</span></div>
       <div className="meta"><span>{m.tournament}</span><span>•</span><span>{m.round}</span></div>
-      <div className="sponsors" aria-label="Broadcast partner">
+    </div>
+    {scene === "live" && <div className="sponsors" aria-label="Broadcast partner">
         {sponsorIndex === 0 && <div key="mancave" className="sponsor"><div className="sponsor-name">THE MAN CAVE<small>BARBERSHOP · EST. MMXXI</small></div></div>}
         {sponsorIndex === 1 && <div key="attistibas" className="sponsor"><div className="af">Attīstības<br/>fabrika</div></div>}
         {sponsorIndex === 2 && <div key="youth" className="sponsor"><div className="youth"><b>VENTSPILS</b>JAUNIEŠU<br/>PORTĀLS</div></div>}
-      </div>
     </div>}
 
     {scene === "intro" && <div className="full-scene" style={{background:"linear-gradient(115deg,rgba(5,7,10,.97),rgba(92,10,24,.88),rgba(5,7,10,.97))"}}><div><div className="scene-brand">VENTSPILS ARENA PRESENTS</div><div className="scene-title">{m.home}<span style={{color:"#e6293f",padding:"0 24px"}}>VS</span>{m.away}</div><div style={{letterSpacing:".2em",fontSize:12,fontWeight:800}}>{m.tournament} · {m.round}</div></div></div>}
