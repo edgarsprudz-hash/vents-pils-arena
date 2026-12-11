@@ -39,7 +39,7 @@ export default function FCOverlayPage() {
 
   return <main className="overlay-root">
     <style>{`
-      *{box-sizing:border-box}
+      body:has(.overlay-root) [aria-label="Language selector"],body:has(.overlay-root) .va-ai-root{display:none!important}*{box-sizing:border-box}
       .overlay-root{width:100vw;height:100vh;overflow:hidden;background:transparent;color:#fff;font-family:Arial,Helvetica,sans-serif;position:relative}
       .hud{position:absolute;top:34px;left:50%;transform:translateX(-50%);width:min(920px,92vw);filter:drop-shadow(0 10px 24px rgba(0,0,0,.32));animation:enter .35s ease-out}
       .scorebar{height:82px;display:grid;grid-template-columns:minmax(0,1fr) 176px minmax(0,1fr);align-items:stretch;background:rgba(10,12,16,.96);border:1px solid rgba(255,255,255,.13);border-top:3px solid #e6293f}
