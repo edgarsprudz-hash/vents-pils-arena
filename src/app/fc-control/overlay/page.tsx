@@ -118,10 +118,10 @@ export default function FCOverlayPage() {
       .event-score span:nth-child(2){color:#e6293f}
       .event-footer{margin-top:24px;color:#a9a9b2;font-size:11px;font-weight:800;letter-spacing:.25em;text-transform:uppercase}
       .event-flash{position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 28%,rgba(255,255,255,.16) 49%,rgba(230,41,63,.32) 51%,transparent 72%);transform:translateX(-120%);animation:flashSweep 1.1s .1s ease-out both}
-      .event-overlay{position:absolute;inset:0;z-index:40;display:grid;place-items:center;overflow:hidden;text-align:center;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,rgba(10,11,16,.72),rgba(4,5,8,.42) 58%,rgba(4,5,8,.18));animation:eventBackdrop .45s ease-out both}
+      .event-overlay{position:absolute;inset:0;z-index:40;display:grid;place-items:center;overflow:hidden;text-align:center;pointer-events:none;background:#080a0e;animation:eventBackdrop .45s ease-out both}
       .event-overlay:before{content:"";position:absolute;inset:-20%;background:linear-gradient(112deg,transparent 35%,rgba(230,41,63,.32) 49%,rgba(255,255,255,.22) 51%,transparent 62%);transform:translateX(-100%);animation:eventSlash .95s .05s cubic-bezier(.2,.8,.2,1) both}
       .event-overlay:after{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:#e6293f;box-shadow:0 0 35px #e6293f;transform:scaleX(0);transform-origin:left;animation:eventLine .55s .12s ease-out forwards}
-      .event-card{position:relative;z-index:2;width:min(1120px,88vw);padding:clamp(24px,4vw,48px) 34px;background:linear-gradient(120deg,rgba(8,10,14,.97),rgba(19,15,21,.94));border:1px solid rgba(255,255,255,.24);border-top:4px solid #e6293f;box-shadow:0 28px 100px #000b;animation:eventCardIn .72s cubic-bezier(.16,1,.3,1) both}
+      .event-card{position:relative;z-index:2;width:min(1500px,92vw);padding:50px 5vw;background:transparent;border:0;box-shadow:none;animation:sceneIn .7s cubic-bezier(.16,1,.3,1) both}
       .event-kicker{font-size:clamp(10px,1vw,14px);font-weight:900;letter-spacing:.34em;color:#f2a1ab;text-transform:uppercase}
       .event-title{font-size:clamp(72px,14vw,190px);line-height:.86;font-weight:1000;letter-spacing:-.065em;text-transform:uppercase;margin:22px 0;text-shadow:0 8px 55px #000c;animation:eventPop .65s cubic-bezier(.16,1,.3,1) both}
       .event-title.goal{color:#fff;text-shadow:0 0 24px #e6293fbb,0 12px 60px #000}
@@ -192,6 +192,7 @@ export default function FCOverlayPage() {
         {sponsorIndex === 2 && <div key="youth" className="sponsor"><div className="youth"><b>VENTSPILS</b>JAUNIEŠU<br/>PORTĀLS</div></div>}
       </div>
       {eventVisible && <section key={m.lastEvent} className={`event-overlay ${title.includes("CARD") ? "is-card" : "is-goal"}`}>
+        <div className="scene-bg"/>
         <div className="event-card">
           <div className="event-kicker">VENTSPILS ARENA · MATCH EVENT</div>
           <div className={`event-title ${title.includes("CARD") ? "card" : title.includes("GOAL") ? "goal" : ""}`}>{title}</div>
