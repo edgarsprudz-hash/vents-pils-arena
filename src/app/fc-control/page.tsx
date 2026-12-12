@@ -8,15 +8,15 @@ const scenes:{id:Scene;label:string}[]=[{id:"starting",label:"STARTING SOON"},{i
 const fmt=(n:number)=>`${Math.floor(n/60).toString().padStart(2,"0")}:${(n%60).toString().padStart(2,"0")}`;
 export default function FCControlPage(){
  const [m,setM]=useState<Match>(initial),[status,setStatus]=useState("CONNECTING"),[notice,setNotice]=useState("INITIALIZING");
- const latest=useRef(m),channel=useRef<any>(null);useEffect(()=>{latest.current=m},[m]);
+ const latest=useRef(m),channel=useRef<any>(null),applyingRemoteState=useRef(false);useEffect(()=>{latest.current=m},[m]);
  useEffect(()=>{try{const s=localStorage.getItem("va-fc-control-state-v1");if(s)setM({...initial,...JSON.parse(s)})}catch{}},[]);
  useEffect(()=>{try{localStorage.setItem("va-fc-control-state-v1",JSON.stringify(m))}catch{}},[m]);
  useEffect(()=>{const client=supabase;if(!client){setStatus("SUPABASE NOT CONFIGURED");setNotice("REALTIME UNAVAILABLE");return}
- const ch=client.channel("va-fc-control",{config:{broadcast:{self:false}}}).on("broadcast",{event:"match-state"},({payload})=>{if(payload?.state)setM({...initial,...payload.state})})
+ const ch=client.channel("va-fc-control",{config:{broadcast:{self:false}}}).on("broadcast",{event:"match-state"},({payload})=>{if(payload?.state){applyingRemoteState.current=true;setM({...initial,...payload.state})}})
  .on("broadcast",{event:"request-state"},()=>{ch.send({type:"broadcast",event:"match-state",payload:{state:latest.current}})});
  channel.current=ch;ch.subscribe((s)=>{if(s==="SUBSCRIBED"){setStatus("CONNECTED");setNotice("REALTIME SYNC ACTIVE");ch.send({type:"broadcast",event:"match-state",payload:{state:latest.current}})}else if(s==="CHANNEL_ERROR"||s==="TIMED_OUT"){setStatus("CONNECTION ERROR");setNotice("CHECK SUPABASE REALTIME")}});
  return()=>{channel.current=null;void client.removeChannel(ch)}},[]);
- useEffect(()=>{if(status==="CONNECTED"&&channel.current)channel.current.send({type:"broadcast",event:"match-state",payload:{state:{...m,updatedAt:Date.now()}}})},[m,status]);
+ useEffect(()=>{if(applyingRemoteState.current){applyingRemoteState.current=false;return}if(status==="CONNECTED"&&channel.current)channel.current.send({type:"broadcast",event:"match-state",payload:{state:{...m,updatedAt:Date.now()}}})},[m,status]);
  useEffect(()=>{if(!m.running)return;const id=window.setInterval(()=>setM(v=>({...v,clock:v.clock+1})),1000);return()=>window.clearInterval(id)},[m.running]);
  const update=(p:Partial<Match>)=>setM(v=>({...v,...p}));
  const event=(name:string,side?:"home"|"away",score=false)=>{setM(v=>({...v,homeScore:v.homeScore+(score&&side==="home"?1:0),awayScore:v.awayScore+(score&&side==="away"?1:0),redHomeCards:v.redHomeCards+(name==="RED CARD"&&side==="home"?1:0),redAwayCards:v.redAwayCards+(name==="RED CARD"&&side==="away"?1:0),lastEvent:`${name} · ${side==="home"?v.home:side==="away"?v.away:""} · ${fmt(v.clock)}`.replace(" ·  · "," · "),scene:"live"}));setNotice(name+" SENT TO OVERLAY")};
