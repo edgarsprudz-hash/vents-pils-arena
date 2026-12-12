@@ -76,7 +76,7 @@ export default function FCOverlayPage() {
       body:has(.overlay-root) [aria-label="Language selector"],body:has(.overlay-root) .va-ai-root{display:none!important}
       *{box-sizing:border-box}
       .overlay-root{width:100vw;height:100vh;overflow:hidden;background:transparent;color:#fff;font-family:Arial,Helvetica,sans-serif;position:relative}
-      .hud{position:absolute;top:34px;left:50%;transform:translateX(-50%);width:min(980px,92vw);filter:drop-shadow(0 10px 24px rgba(0,0,0,.4));animation:dropIn .55s cubic-bezier(.2,.8,.2,1) both}
+      .hud{position:absolute;top:34px;left:50%;transform:translateX(-50%);width:min(980px,92vw);filter:drop-shadow(0 10px 24px rgba(0,0,0,.4))}
       .scorebar{height:88px;display:grid;grid-template-columns:minmax(0,1fr) 190px minmax(0,1fr);align-items:stretch;background:rgba(8,10,14,.96);border:1px solid rgba(255,255,255,.16);border-top:4px solid #e6293f}
       .team{display:flex;align-items:center;gap:14px;padding:0 24px;min-width:0}
       .team.home{justify-content:flex-end;text-align:right}.team.away{justify-content:flex-start;text-align:left}
@@ -99,7 +99,7 @@ export default function FCOverlayPage() {
       .scene-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(151,8,34,.45),transparent 58%),linear-gradient(115deg,#07090d 0%,#151019 48%,#07090d 100%)}
       .scene-bg:before,.scene-bg:after{content:"";position:absolute;top:-30%;height:160%;width:18%;background:linear-gradient(90deg,transparent,rgba(235,35,62,.13),transparent);transform:rotate(24deg);animation:lightSweep 5s ease-in-out infinite}
       .scene-bg:before{left:12%}.scene-bg:after{right:12%;animation-delay:1.4s}
-      .scene-content{position:relative;z-index:2;width:min(1500px,92vw);padding:50px 5vw;animation:sceneIn .7s cubic-bezier(.16,1,.3,1) both}
+      .scene-content{position:relative;z-index:2;width:min(1500px,92vw);padding:50px 5vw}
       .brandline{display:flex;align-items:center;justify-content:center;gap:15px;color:#f0445b;font-size:13px;font-weight:900;letter-spacing:.34em;text-transform:uppercase}
       .brandline:before,.brandline:after{content:"";height:1px;width:min(12vw,140px);background:linear-gradient(90deg,transparent,#e6293f)}
       .brandline:after{transform:rotate(180deg)}
@@ -167,7 +167,7 @@ export default function FCOverlayPage() {
       @keyframes badgeUnderline{to{transform:scaleX(1)}}
       @keyframes badgeIn{from{opacity:0;transform:translate(-18px,-10px)}to{opacity:1;transform:translate(0,0)}}
       @keyframes replayPulse{0%,100%{opacity:1}50%{opacity:.35}}
-      .scene-panel{position:relative;z-index:2;width:min(1100px,90vw);padding:42px 5vw;background:linear-gradient(135deg,rgba(18,21,28,.96),rgba(8,10,14,.94));border:1px solid #ffffff24;border-top:4px solid #e6293f;box-shadow:0 30px 100px #0009;animation:sceneIn .7s cubic-bezier(.16,1,.3,1) both}
+      .scene-panel{position:relative;z-index:2;width:min(1100px,90vw);padding:42px 5vw;background:linear-gradient(135deg,rgba(18,21,28,.96),rgba(8,10,14,.94));border:1px solid #ffffff24;border-top:4px solid #e6293f;box-shadow:0 30px 100px #0009}
       .break-title{font-size:clamp(58px,9vw,118px);font-weight:1000;letter-spacing:-.06em;line-height:.95;margin:22px 0}
       .break-score{display:flex;align-items:center;justify-content:center;gap:22px;font-size:clamp(24px,4vw,48px);font-weight:900;margin-top:25px;flex-wrap:wrap}
       .break-score strong{font-size:1.45em;color:#fff}
