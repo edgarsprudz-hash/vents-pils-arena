@@ -154,6 +154,18 @@ export default function FCOverlayPage() {
       .venue-sponsor .youth{font-size:clamp(13px,1.5vw,18px)}
       @media(max-width:700px){.venue-sponsors{bottom:3vh;grid-template-columns:1fr;gap:8px;width:min(330px,88vw)}.venue-sponsor{min-height:64px;padding:10px}.venue-sponsor .sponsor-name{font-size:16px}.venue-sponsor .af{font-size:18px}.venue-sponsor .youth{font-size:13px}}
       .scene-replay .full-scene{background:transparent!important;display:block;pointer-events:none}
+      /* Venue camera gets its own replay-style reveal; replay itself remains untouched. */
+      .camera-transition{position:absolute;inset:0;z-index:50;pointer-events:none;overflow:hidden;background:transparent}
+      .camera-wipe-main{position:absolute;inset:-4%;background:linear-gradient(112deg,#080a0e 0%,#17121a 52%,#090b10 100%);transform:translateX(-110%);animation:cameraWipeMain 1.42s cubic-bezier(.76,0,.24,1) both}
+      .camera-wipe-main:before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 0%,rgba(230,41,63,.12) 42%,rgba(230,41,63,.48) 50%,transparent 58%),repeating-linear-gradient(90deg,transparent 0 8%,rgba(255,255,255,.025) 8.1% 8.25%);transform:skewX(-13deg) scale(1.2)}
+      .camera-wipe-accent{position:absolute;inset:-5%;background:linear-gradient(105deg,#e6293f,#9e1028);clip-path:polygon(0 0,18% 0,100% 100%,82% 100%);transform:translateX(-120%);animation:cameraWipeAccent 1.42s cubic-bezier(.76,0,.24,1) both}
+      .camera-wipe-accent:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-25deg) translateX(-100%);animation:cameraWipeShine .65s .2s ease-out both}
+      .camera-transition-title{position:absolute;left:50%;top:50%;z-index:3;transform:translate(-50%,-50%) skewX(-8deg);font-size:clamp(54px,9vw,132px);font-weight:1000;font-style:italic;letter-spacing:-.06em;color:#fff;text-shadow:0 10px 40px #000b;opacity:0;animation:cameraTitle .95s .18s ease both}
+      .camera-transition-title:before{content:"";display:inline-block;width:clamp(9px,1.3vw,18px);height:.72em;background:#e6293f;margin-right:.22em;transform:skewX(-12deg)}
+      @keyframes cameraWipeMain{0%{transform:translateX(-110%)}24%{transform:translateX(0)}66%{transform:translateX(0)}100%{transform:translateX(110%)}}
+      @keyframes cameraWipeAccent{0%,12%{transform:translateX(-120%)}34%{transform:translateX(0)}61%{transform:translateX(0)}100%{transform:translateX(120%)}}
+      @keyframes cameraWipeShine{0%{transform:skewX(-25deg) translateX(-120%)}100%{transform:skewX(-25deg) translateX(220%)}}
+      @keyframes cameraTitle{0%,18%{opacity:0;transform:translate(-50%,-50%) skewX(-8deg) scale(.8)}34%,64%{opacity:1;transform:translate(-50%,-50%) skewX(-8deg) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) skewX(-8deg) scale(1.08)}}
       .scene-replay .scene-bg{display:none!important}
       .replay-transition{position:absolute;inset:0;z-index:50;pointer-events:none;overflow:hidden;background:transparent}
       .replay-wipe-main{position:absolute;inset:-4%;background:linear-gradient(112deg,#080a0e 0%,#17121a 52%,#090b10 100%);clip-path:polygon(0 0,100% 0,100% 100%,0 100%);transform:translateX(-110%);animation:eslWipeMain 1.42s cubic-bezier(.76,0,.24,1) both}
@@ -224,6 +236,11 @@ export default function FCOverlayPage() {
     {scene === "intro" && <section className="full-scene"><div className="scene-bg"/><div className="scene-content"><div className="brandline">THE MATCHUP</div><div className="scene-subtitle" style={{marginTop:30}}>{m.tournament} · {m.round}</div><div className="versus"><div className="versus-team">{m.home}</div><div className="versus-mark">VS</div><div className="versus-team">{m.away}</div></div><div className="scene-rule"/><div className="scene-subtitle">VENTSPILS ARENA · EA SPORTS FC 26</div></div></section>}
 
     {scene === "sponsors" && <section className="full-scene">
+      <div className="camera-transition">
+        <div className="camera-wipe-main"/>
+        <div className="camera-wipe-accent"/>
+        <div className="camera-transition-title">LIVE CAM</div>
+      </div>
       <div className="venue-sponsors" aria-label="VENTSPILS ARENA sponsors">
         <div className="venue-sponsor"><div className="sponsor-name">THE MAN CAVE<small>BARBERSHOP · EST. MMXXI</small></div></div>
         <div className="venue-sponsor"><div className="af">Attīstības<br/>fabrika</div></div>
