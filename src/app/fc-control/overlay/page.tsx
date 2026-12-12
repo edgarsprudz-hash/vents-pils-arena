@@ -147,8 +147,8 @@ export default function FCOverlayPage() {
       @keyframes eventLine{to{transform:scaleX(1)}}
       @keyframes eventCardIn{0%{opacity:0;transform:translateY(42px) scale(.9);filter:blur(9px)}72%{opacity:1;transform:translateY(-4px) scale(1.015);filter:blur(0)}100%{opacity:1;transform:translateY(0) scale(1)}}
       .scene-sponsors .full-scene{background:transparent!important;display:block;pointer-events:none}
-      .venue-sponsors{position:absolute;left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(1080px,90vw);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.5vw,22px);align-items:stretch}
-      .venue-sponsor{min-width:0;min-height:112px;padding:16px clamp(10px,1.4vw,20px);display:flex;align-items:center;justify-content:center;text-align:center;background:rgba(7,9,13,.84);border:1px solid rgba(255,255,255,.25);border-bottom:3px solid #e6293f;box-shadow:0 12px 35px rgba(0,0,0,.32);backdrop-filter:blur(8px);overflow:hidden}
+      .venue-sponsors{position:absolute;left:50%;top:auto;bottom:clamp(18px,4vh,44px);transform:translateX(-50%);width:min(1080px,90vw);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.5vw,22px);align-items:stretch}
+      .venue-sponsor{min-width:0;min-height:96px;padding:12px clamp(10px,1.4vw,20px);display:flex;align-items:center;justify-content:center;text-align:center;background:rgba(7,9,13,.84);border:1px solid rgba(255,255,255,.25);border-bottom:3px solid #e6293f;box-shadow:0 12px 35px rgba(0,0,0,.32);backdrop-filter:blur(8px);overflow:hidden}
       .venue-sponsor .sponsor-name{font-size:clamp(13px,1.55vw,21px);overflow-wrap:anywhere}
       .venue-sponsor .af{font-size:clamp(16px,1.8vw,24px)}
       .venue-sponsor .youth{font-size:clamp(12px,1.35vw,17px)}
