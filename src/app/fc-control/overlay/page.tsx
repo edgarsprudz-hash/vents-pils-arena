@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../../../lib/supabase";
 
-type Scene = "live" | "intro" | "replay" | "halftime" | "fulltime" | "starting" | "standings";
+type Scene = "live" | "intro" | "replay" | "halftime" | "fulltime" | "starting" | "standings" | "sponsors";
 type MatchState = {
   home: string; away: string; homeScore: number; awayScore: number;
   clock: number; running: boolean; scene: Scene; tournament: string;
@@ -137,6 +137,13 @@ export default function FCOverlayPage() {
       @keyframes eventSlash{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
       @keyframes eventLine{to{transform:scaleX(1)}}
       @keyframes eventCardIn{0%{opacity:0;transform:translateY(42px) scale(.9);filter:blur(9px)}72%{opacity:1;transform:translateY(-4px) scale(1.015);filter:blur(0)}100%{opacity:1;transform:translateY(0) scale(1)}}
+      .scene-sponsors .full-scene{background:transparent!important;display:block;pointer-events:none}
+      .venue-sponsors{position:absolute;left:50%;bottom:5vh;transform:translateX(-50%);width:min(1120px,94vw);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2vw,24px);align-items:center}
+      .venue-sponsor{min-height:104px;padding:18px 20px;display:flex;align-items:center;justify-content:center;text-align:center;background:rgba(7,9,13,.78);border:1px solid rgba(255,255,255,.25);border-bottom:3px solid #e6293f;box-shadow:0 12px 35px rgba(0,0,0,.32);backdrop-filter:blur(8px)}
+      .venue-sponsor .sponsor-name{font-size:clamp(15px,1.8vw,22px)}
+      .venue-sponsor .af{font-size:clamp(18px,2vw,25px)}
+      .venue-sponsor .youth{font-size:clamp(13px,1.5vw,18px)}
+      @media(max-width:700px){.venue-sponsors{bottom:3vh;grid-template-columns:1fr;gap:8px;width:min(330px,88vw)}.venue-sponsor{min-height:64px;padding:10px}.venue-sponsor .sponsor-name{font-size:16px}.venue-sponsor .af{font-size:18px}.venue-sponsor .youth{font-size:13px}}
       .scene-replay .full-scene{background:transparent!important;display:block;pointer-events:none}
       .scene-replay .scene-bg{display:none!important}
       .replay-transition{position:absolute;inset:0;z-index:50;pointer-events:none;overflow:hidden;background:transparent}
@@ -206,6 +213,14 @@ export default function FCOverlayPage() {
     {scene === "starting" && <section className="full-scene"><div className="scene-bg"/><div className="scene-content"><div className="brandline">VENTSPILS ARENA BROADCAST</div><div className="scene-title">WE ARE<br/><span style={{color:"#e6293f"}}>STARTING</span></div><div className="scene-subtitle">{m.tournament} · {m.round}</div><div className="scene-rule"/><div className="scene-subtitle">THE MATCH BEGINS SOON</div></div></section>}
 
     {scene === "intro" && <section className="full-scene"><div className="scene-bg"/><div className="scene-content"><div className="brandline">THE MATCHUP</div><div className="scene-subtitle" style={{marginTop:30}}>{m.tournament} · {m.round}</div><div className="versus"><div className="versus-team">{m.home}</div><div className="versus-mark">VS</div><div className="versus-team">{m.away}</div></div><div className="scene-rule"/><div className="scene-subtitle">VENTSPILS ARENA · EA SPORTS FC 26</div></div></section>}
+
+    {scene === "sponsors" && <section className="full-scene">
+      <div className="venue-sponsors" aria-label="VENTSPILS ARENA sponsors">
+        <div className="venue-sponsor"><div className="sponsor-name">THE MAN CAVE<small>BARBERSHOP · EST. MMXXI</small></div></div>
+        <div className="venue-sponsor"><div className="af">Attīstības<br/>fabrika</div></div>
+        <div className="venue-sponsor"><div className="youth"><b>VENTSPILS</b>JAUNIEŠU<br/>PORTĀLS</div></div>
+      </div>
+    </section>}
 
     {scene === "replay" && <section className="full-scene">
       <div className="replay-transition">
