@@ -97,8 +97,8 @@ export default function FCOverlayPage() {
       .youth{font-size:15px;font-weight:900;letter-spacing:.08em;line-height:1.15}.youth b{display:block;font-size:9px;color:#f1b58b;letter-spacing:.16em;margin-bottom:3px}
       .full-scene{position:absolute;inset:0;display:grid;place-items:center;text-align:center;overflow:hidden;background:#080a0e}
       .scene-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(151,8,34,.45),transparent 58%),linear-gradient(115deg,#07090d 0%,#151019 48%,#07090d 100%)}
-      .scene-bg:before,.scene-bg:after{content:"";position:absolute;top:-30%;height:160%;width:18%;background:linear-gradient(90deg,transparent,rgba(235,35,62,.13),transparent);transform:rotate(24deg);animation:lightSweep 5s ease-in-out infinite}
-      .scene-bg:before{left:12%}.scene-bg:after{right:12%;animation-delay:1.4s}
+      .scene-bg:before,.scene-bg:after{content:"";position:absolute;top:-30%;height:160%;width:18%;background:linear-gradient(90deg,transparent,rgba(235,35,62,.13),transparent);transform:rotate(24deg);animation:none!important;opacity:.55}
+      .scene-bg:before{left:12%}.scene-bg:after{right:12%}
       .scene-content{position:relative;z-index:2;width:min(1500px,92vw);padding:50px 5vw}
       .brandline{display:flex;align-items:center;justify-content:center;gap:15px;color:#f0445b;font-size:13px;font-weight:900;letter-spacing:.34em;text-transform:uppercase}
       .brandline:before,.brandline:after{content:"";height:1px;width:min(12vw,140px);background:linear-gradient(90deg,transparent,#e6293f)}
