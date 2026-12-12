@@ -147,12 +147,12 @@ export default function FCOverlayPage() {
       @keyframes eventLine{to{transform:scaleX(1)}}
       @keyframes eventCardIn{0%{opacity:0;transform:translateY(42px) scale(.9);filter:blur(9px)}72%{opacity:1;transform:translateY(-4px) scale(1.015);filter:blur(0)}100%{opacity:1;transform:translateY(0) scale(1)}}
       .scene-sponsors .full-scene{background:transparent!important;display:block;pointer-events:none}
-      .venue-sponsors{position:absolute;left:50%;bottom:5vh;transform:translateX(-50%);width:min(1120px,94vw);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2vw,24px);align-items:center}
-      .venue-sponsor{min-height:104px;padding:18px 20px;display:flex;align-items:center;justify-content:center;text-align:center;background:rgba(7,9,13,.78);border:1px solid rgba(255,255,255,.25);border-bottom:3px solid #e6293f;box-shadow:0 12px 35px rgba(0,0,0,.32);backdrop-filter:blur(8px)}
-      .venue-sponsor .sponsor-name{font-size:clamp(15px,1.8vw,22px)}
-      .venue-sponsor .af{font-size:clamp(18px,2vw,25px)}
-      .venue-sponsor .youth{font-size:clamp(13px,1.5vw,18px)}
-      @media(max-width:700px){.venue-sponsors{bottom:3vh;grid-template-columns:1fr;gap:8px;width:min(330px,88vw)}.venue-sponsor{min-height:64px;padding:10px}.venue-sponsor .sponsor-name{font-size:16px}.venue-sponsor .af{font-size:18px}.venue-sponsor .youth{font-size:13px}}
+      .venue-sponsors{position:absolute;left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(1080px,90vw);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.5vw,22px);align-items:stretch}
+      .venue-sponsor{min-width:0;min-height:112px;padding:16px clamp(10px,1.4vw,20px);display:flex;align-items:center;justify-content:center;text-align:center;background:rgba(7,9,13,.84);border:1px solid rgba(255,255,255,.25);border-bottom:3px solid #e6293f;box-shadow:0 12px 35px rgba(0,0,0,.32);backdrop-filter:blur(8px);overflow:hidden}
+      .venue-sponsor .sponsor-name{font-size:clamp(13px,1.55vw,21px);overflow-wrap:anywhere}
+      .venue-sponsor .af{font-size:clamp(16px,1.8vw,24px)}
+      .venue-sponsor .youth{font-size:clamp(12px,1.35vw,17px)}
+      @media(max-width:700px){.venue-sponsors{width:min(360px,88vw);grid-template-columns:1fr;gap:8px}.venue-sponsor{min-height:62px;padding:9px 12px}.venue-sponsor .sponsor-name{font-size:16px}.venue-sponsor .af{font-size:18px}.venue-sponsor .youth{font-size:13px}}
       .scene-replay .full-scene{background:transparent!important;display:block;pointer-events:none}
       /* Venue camera gets its own replay-style reveal; replay itself remains untouched. */
       .camera-transition{position:absolute;inset:0;z-index:50;pointer-events:none;overflow:hidden;background:transparent}
