@@ -100,6 +100,15 @@ export default function FCOverlayPage() {
       .scene-bg:before,.scene-bg:after{content:"";position:absolute;top:-30%;height:160%;width:18%;background:linear-gradient(90deg,transparent,rgba(235,35,62,.13),transparent);transform:rotate(24deg);animation:none!important;opacity:.55}
       .scene-bg:before{left:12%}.scene-bg:after{right:12%}
       .scene-content{position:relative;z-index:2;width:min(1500px,92vw);padding:50px 5vw}
+      /* Soft scene changes: restrained fade, no large wipes or dramatic movement. Replay styles stay independent. */
+      .scene-starting .full-scene,.scene-intro .full-scene,.scene-halftime .full-scene,.scene-fulltime .full-scene,.scene-standings .full-scene,.scene-sponsors .full-scene{animation:softSceneIn .34s ease-out both}
+      .scene-starting .scene-content,.scene-intro .scene-content{animation:softContentIn .38s ease-out both}
+      .scene-halftime .scene-panel,.scene-fulltime .scene-panel,.scene-standings .scene-panel{animation:softPanelIn .36s ease-out both}
+      .scene-sponsors .venue-sponsors{animation:softContentIn .36s ease-out both}
+      .scene-live .hud,.scene-live .sponsors{animation:softSceneIn .32s ease-out both}
+      @keyframes softSceneIn{from{opacity:0}to{opacity:1}}
+      @keyframes softContentIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+      @keyframes softPanelIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
       .brandline{display:flex;align-items:center;justify-content:center;gap:15px;color:#f0445b;font-size:13px;font-weight:900;letter-spacing:.34em;text-transform:uppercase}
       .brandline:before,.brandline:after{content:"";height:1px;width:min(12vw,140px);background:linear-gradient(90deg,transparent,#e6293f)}
       .brandline:after{transform:rotate(180deg)}
