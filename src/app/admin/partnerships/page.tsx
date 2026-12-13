@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { supabase } from "../../../../lib/supabase";
+import { supabase } from "../../../lib/supabase";
 
 type Status = "NEW" | "REVIEWING" | "ACCEPTED" | "REJECTED";
 type Application = { id:string; full_name:string; creator_type:string; email:string; country:string; age:number|null; platforms:string[]; channel_url:string; followers:string|null; average_views:string|null; proposal:string; status:Status; internal_note:string|null; created_at:string; updated_at:string };
